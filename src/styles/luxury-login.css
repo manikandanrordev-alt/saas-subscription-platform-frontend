@@ -207,7 +207,7 @@
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: left center;
+  object-position: center center;
   opacity: 1;
   visibility: visible;
   filter: none;
@@ -240,7 +240,7 @@
 
 @media (min-width: 1050px) and (min-height: 700px) {
   .lux-auth {
-    --u: min(0.0567vw, 0.0907svh);
+    --u: min(0.052vw, 0.085svh);
 
     min-height: 100svh;
     width: 100%;
