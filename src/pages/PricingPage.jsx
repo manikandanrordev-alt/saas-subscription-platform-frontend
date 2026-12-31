@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom';
 import { MOCK_PLANS } from '../mocks/fixtures';
 import { Check } from 'lucide-react';
+import { useAuthStore } from '../stores/authStore';
 
 export default function PricingPage() {
+  const user = useAuthStore((s) => s.user);
+  const backTo = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/';
+  const backLabel = user ? 'Back to dashboard' : 'Back to home';
+
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] py-16 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-12">
-          <Link to="/" className="text-sm text-[var(--color-text-secondary)] hover:underline">
-            &larr; Back to home
+          <Link to={backTo} className="text-sm text-[var(--color-text-secondary)] hover:underline">
+            &larr; {backLabel}
           </Link>
           <h1 className="text-4xl font-editorial mt-4 mb-2">Transparent Monthly Plans</h1>
           <p className="text-[var(--color-text-secondary)]">
