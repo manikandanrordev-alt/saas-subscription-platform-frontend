@@ -10,15 +10,20 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
   const navigate = useNavigate();
 
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isFormValid = isEmailValid && password.length >= 12;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!email || !password) {
-      setError('Please enter both email and password.');
+    if (!isFormValid) {
+      setError('Enter a valid email and a password of at least 12 characters.');
+      setShakeKey((k) => k + 1);
       return;
     }
     setLoading(true);
@@ -27,6 +32,7 @@ export default function LoginPage() {
       navigate(user.role === 'admin' ? '/admin' : '/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.');
+      setShakeKey((k) => k + 1);
     } finally {
       setLoading(false);
     }
@@ -60,7 +66,14 @@ export default function LoginPage() {
             </motion.div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <motion.form
+            key={shakeKey}
+            initial={shakeKey > 0 ? { x: -6 } : false}
+            animate={{ x: 0 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+            onSubmit={handleSubmit}
+            className="space-y-5"
+          >
             <div>
               <label htmlFor="login-email" className="block text-sm font-medium mb-1.5">
                 Email address
@@ -101,15 +114,15 @@ export default function LoginPage() {
             </div>
 
             <motion.button
-              whileTap={{ scale: 0.985 }}
+              whileTap={isFormValid ? { scale: 0.985 } : undefined}
               type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] font-medium hover:bg-[var(--color-brand-hover)] min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-60"
+              disabled={loading || !isFormValid}
+              className="w-full py-3 px-4 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] font-medium hover:bg-[var(--color-brand-hover)] min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
               {loading ? 'Signing in...' : 'Sign in'}
               {!loading && <ArrowRight className="w-4 h-4" />}
             </motion.button>
-          </form>
+          </motion.form>
 
           <p className="mt-6 text-sm text-[var(--color-text-secondary)]">
             New customer?{' '}
