@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { Plus, Trash2, Download, Send, Sparkles, FileText } from 'lucide-react';
 import apiClient from '../api/client';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
@@ -133,6 +134,52 @@ export default function CustomerDashboard() {
               </p>
             </div>
             <p className="text-xs text-[#9C9488] mt-4">Invoices: {invoices.length}</p>
+          </div>
+
+          <div className="lg:col-span-3 p-6 rounded-2xl bg-[#141312] border border-[#24211E]">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-semibold">Workspace Usage &amp; Activity</h2>
+                <p className="text-xs text-[#9C9488]">Monthly reports &amp; AI intelligence consumption</p>
+              </div>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-[#1C1A17] text-[#C7B28B] border border-[#2A2622]">
+                Current Cycle
+              </span>
+            </div>
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={[
+                    { day: 'W1', reports: 8, ai: 3 },
+                    { day: 'W2', reports: 14, ai: 5 },
+                    { day: 'W3', reports: 11, ai: 4 },
+                    { day: 'W4', reports: 9, ai: 6 },
+                  ]}
+                  margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="custGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#C7B28B" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#C7B28B" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#24211E" vertical={false} />
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#9C9488', fontSize: 12 }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9C9488', fontSize: 12 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#1C1A17',
+                      borderColor: '#38332E',
+                      color: '#F5F3EA',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Area type="monotone" dataKey="reports" stroke="#C7B28B" strokeWidth={2.5} fillOpacity={1} fill="url(#custGrad)" />
+                  <Area type="monotone" dataKey="ai" stroke="#9B8BB4" strokeWidth={2} fillOpacity={0} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       )}
