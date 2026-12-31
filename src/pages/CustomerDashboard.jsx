@@ -4,7 +4,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tool
 import { Plus, Trash2, Download, Send, Sparkles, FileText } from 'lucide-react';
 import apiClient from '../api/client';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
-import aiLogo from '../assets/logos/brand-logo.png.png';
+import aiLogo from '../assets/logos/ai-logo.png.png';
 
 export default function CustomerDashboard() {
   const [searchParams] = useSearchParams();
@@ -302,8 +302,8 @@ export default function CustomerDashboard() {
           </div>
 
           <div className="lg:col-span-6 p-5 rounded-2xl bg-[#141312] border border-[#24211E] flex flex-col justify-between">
-            <div className="flex flex-col items-center pb-4 border-b border-[#24211E]">
-              <img src={aiLogo} alt="" className="w-12 h-8 object-contain mb-1" />
+            <div className="flex flex-col items-center pb-5 border-b border-[#24211E]">
+              <img src={aiLogo} alt="" className="w-36 h-16 object-contain mb-2" />
               <span className="text-xs uppercase tracking-widest text-[#C7B28B]">
                 Subscription intelligence
               </span>

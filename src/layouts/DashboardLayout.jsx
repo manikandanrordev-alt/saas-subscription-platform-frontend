@@ -15,7 +15,7 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
-import brandLogo from '../assets/logos/ai-logo.png.png';
+import brandLogo from '../assets/logos/brand-logo.png.png';
 
 export default function DashboardLayout() {
   const { user, logout } = useAuthStore();
@@ -56,8 +56,8 @@ export default function DashboardLayout() {
         <div>
           <div className="flex items-center justify-between mb-6 px-1">
             {!collapsed && (
-              <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#F5F3EA]">
-                <img src={brandLogo} alt="" className="w-7 h-7 object-contain" />
+              <Link to="/" className="flex flex-col items-start gap-1 text-lg font-semibold tracking-tight text-[#F5F3EA]">
+                <img src={brandLogo} alt="" className="w-10 h-10 object-contain" />
                 <span>SaaS Platform</span>
               </Link>
             )}
