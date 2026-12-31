@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  ComposedChart,
+  Line,
   BarChart,
   Bar,
   XAxis,
@@ -150,13 +150,17 @@ export default function AdminDashboard() {
               </div>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={metrics.revenueTrend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="mrrDarkGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#9B8BB4" stopOpacity={0.38} />
-                        <stop offset="95%" stopColor="#9B8BB4" stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
+                  <ComposedChart
+                    data={[
+                      { month: 'Jul', starter: 14000, team: 18000, pro: 20000, enterprise: 20000, total: 72000 },
+                      { month: 'Aug', starter: 15000, team: 19000, pro: 22000, enterprise: 21000, total: 77000 },
+                      { month: 'Sep', starter: 16000, team: 20000, pro: 23000, enterprise: 22500, total: 81500 },
+                      { month: 'Oct', starter: 17000, team: 21000, pro: 24000, enterprise: 23000, total: 85000 },
+                      { month: 'Nov', starter: 18000, team: 22000, pro: 24500, enterprise: 23500, total: 88000 },
+                      { month: 'Dec', starter: 18500, team: 22500, pro: 25000, enterprise: 23416, total: 89416 },
+                    ]}
+                    margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#24211E" vertical={false} />
                     <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#9C9488', fontSize: 12 }} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9C9488', fontSize: 12 }} />
@@ -169,8 +173,12 @@ export default function AdminDashboard() {
                         fontSize: '12px',
                       }}
                     />
-                    <Area type="monotone" dataKey="mrr" stroke="#C7B28B" strokeWidth={2.5} fillOpacity={1} fill="url(#mrrDarkGrad)" />
-                  </AreaChart>
+                    <Bar dataKey="starter" stackId="a" fill="#DFD3C3" barSize={32} />
+                    <Bar dataKey="team" stackId="a" fill="#9C9488" barSize={32} />
+                    <Bar dataKey="pro" stackId="a" fill="#9B8BB4" barSize={32} />
+                    <Bar dataKey="enterprise" stackId="a" fill="#5E4B7A" radius={[4, 4, 0, 0]} barSize={32} />
+                    <Line type="monotone" dataKey="total" stroke="#C7B28B" strokeWidth={2.5} dot={{ r: 3.5, fill: '#C7B28B' }} />
+                  </ComposedChart>
                 </ResponsiveContainer>
               </div>
             </div>

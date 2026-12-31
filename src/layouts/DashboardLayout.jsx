@@ -120,8 +120,8 @@ export default function DashboardLayout() {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      <div className="flex-1 overflow-y-auto flex flex-col min-w-0">
+        <main className="p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
