@@ -4,6 +4,9 @@ import {
   ResponsiveContainer,
   AreaChart,
   Area,
+  PieChart,
+  Pie,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -125,25 +128,92 @@ export default function AdminDashboard() {
             })}
           </div>
 
-          <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-            <h2 className="text-2xl font-editorial mb-4">MRR Growth Trajectory</h2>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={metrics.revenueTrend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="mrrGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#263D33" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#263D33" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E6DF" vertical={false} />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="mrr" stroke="#263D33" strokeWidth={2.5} fillOpacity={1} fill="url(#mrrGradient)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+          <div className="grid lg:grid-cols-3 gap-6">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              className="lg:col-span-2 p-6 lg:p-8 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-2xl font-editorial">MRR Growth Trajectory</h2>
+                  <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+                    Normalized monthly recurring revenue in INR
+                  </p>
+                </div>
+                <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-brand)] font-medium">
+                  +9.7% MoM
+                </span>
+              </div>
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={metrics.revenueTrend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="mrrGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#263D33" stopOpacity={0.32} />
+                        <stop offset="95%" stopColor="#263D33" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E6DF" vertical={false} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#202823',
+                        color: '#F5F3EA',
+                        border: 'none',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Area type="monotone" dataKey="mrr" stroke="#263D33" strokeWidth={2.5} fillOpacity={1} fill="url(#mrrGradient)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.22 }}
+              className="p-6 lg:p-8 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col justify-between"
+            >
+              <div>
+                <h2 className="text-2xl font-editorial">Plan Mix</h2>
+                <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">Active subscription distribution</p>
+              </div>
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Free', value: 44 },
+                        { name: 'Starter', value: 38 },
+                        { name: 'Professional', value: 36 },
+                        { name: 'Enterprise', value: 10 },
+                      ]}
+                      innerRadius={52}
+                      outerRadius={78}
+                      paddingAngle={4}
+                      dataKey="value"
+                    >
+                      <Cell fill="#D8DAD1" />
+                      <Cell fill="#8B7248" />
+                      <Cell fill="#263D33" />
+                      <Cell fill="#59645D" />
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs text-[var(--color-text-secondary)]">
+                <span>● Free (44)</span>
+                <span>● Starter (38)</span>
+                <span>● Pro (36)</span>
+                <span>● Enterprise (10)</span>
+              </div>
+            </motion.div>
           </div>
         </>
       )}
