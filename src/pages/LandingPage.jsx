@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Layers, Sparkles } from 'lucide-react';
+import { useAuthStore } from '../stores/authStore';
 
 export default function LandingPage() {
+  const user = useAuthStore((s) => s.user);
+  const dashboardPath = user?.role === 'admin' ? '/admin' : '/dashboard';
+
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
       <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -13,15 +17,26 @@ export default function LandingPage() {
             <Link to="/pricing" className="text-sm font-medium hover:underline">
               Pricing
             </Link>
-            <Link to="/login" className="text-sm font-medium hover:underline">
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium hover:bg-[var(--color-brand-hover)]"
-            >
-              Get started
-            </Link>
+            {user ? (
+              <Link
+                to={dashboardPath}
+                className="px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium hover:bg-[var(--color-brand-hover)]"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="text-sm font-medium hover:underline">
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium hover:bg-[var(--color-brand-hover)]"
+                >
+                  Get started
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </header>
