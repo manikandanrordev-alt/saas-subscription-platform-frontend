@@ -2,316 +2,229 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
-  PieChart,
-  Pie,
-  Cell,
+  ComposedChart,
+  Bar,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { motion } from 'motion/react';
-import { Users, CreditCard, TrendingUp, Activity, Search, Plus } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import apiClient from '../api/client';
-import { MOCK_ADMIN_METRICS } from '../mocks/fixtures';
+
+const MONTHLY_DATA = [
+  { month: 'Jul 2024', starter: 56000, team: 86000, pro: 104000, enterprise: 122000, total: 368000 },
+  { month: 'Aug 2024', starter: 60000, team: 92000, pro: 112000, enterprise: 128000, total: 392000 },
+  { month: 'Sep 2024', starter: 63000, team: 96000, pro: 118000, enterprise: 134000, total: 411000 },
+  { month: 'Oct 2024', starter: 68000, team: 102000, pro: 124000, enterprise: 142000, total: 436000 },
+  { month: 'Nov 2024', starter: 78000, team: 110000, pro: 122000, enterprise: 150000, total: 462000 },
+  { month: 'Dec 2024', starter: 72000, team: 116000, pro: 138000, enterprise: 156000, total: 482000 },
+];
+
+const TIERS = [
+  { name: 'Enterprise', count: 96, pct: 30.8, color: '#9D8EC7' },
+  { name: 'Pro', count: 102, pct: 32.7, color: '#B5A8D5' },
+  { name: 'Team', count: 76, pct: 24.4, color: '#8A8694' },
+  { name: 'Starter', count: 38, pct: 12.2, color: '#DDD6C7' },
+];
 
 export default function AdminDashboard() {
   const [searchParams] = useSearchParams();
   const tab = searchParams.get('tab') || 'overview';
-  const [metrics, setMetrics] = useState(MOCK_ADMIN_METRICS);
+  const [liveStats, setLiveStats] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [plans, setPlans] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
-  const [aiUsage, setAiUsage] = useState([]);
   const [search, setSearch] = useState('');
   const [newPlan, setNewPlan] = useState({ key: '', name: '', pricePaise: 149900 });
-  const [planMsg, setPlanMsg] = useState('');
 
   const loadData = () => {
-    apiClient.get('/admin/dashboard').then((r) => r.data?.data && setMetrics((p) => ({ ...p, ...r.data.data }))).catch(() => {});
-    if (tab === 'customers') {
-      apiClient.get('/admin/users').then((r) => setCustomers(r.data?.data || [])).catch(() => {});
-    }
-    if (tab === 'plans') {
-      apiClient.get('/plans').then((r) => setPlans(r.data?.data || [])).catch(() => {});
-    }
-    if (tab === 'audit') {
-      apiClient.get('/admin/audit-logs').then((r) => setAuditLogs(r.data?.data || [])).catch(() => {});
-      apiClient.get('/admin/ai/usage').then((r) => setAiUsage(r.data?.data || [])).catch(() => {});
-    }
+    apiClient.get('/admin/dashboard').then((r) => setLiveStats(r.data?.data || null)).catch(() => {});
+    if (tab === 'customers') apiClient.get('/admin/users').then((r) => setCustomers(r.data?.data || [])).catch(() => {});
+    if (tab === 'plans') apiClient.get('/plans').then((r) => setPlans(r.data?.data || [])).catch(() => {});
+    if (tab === 'audit') apiClient.get('/admin/audit-logs').then((r) => setAuditLogs(r.data?.data || [])).catch(() => {});
   };
 
   useEffect(() => {
     loadData();
   }, [tab]);
 
-  const handleToggleUser = async (user) => {
-    const nextStatus = user.status === 'active' ? 'suspended' : 'active';
-    await apiClient.patch(`/admin/users/${user.id || user._id}/status`, { status: nextStatus }).catch(() => {});
+  const handleToggleUser = async (u) => {
+    await apiClient.patch(`/admin/users/${u.id || u._id}/status`, { status: u.status === 'active' ? 'suspended' : 'active' }).catch(() => {});
     loadData();
   };
 
   const handleCreatePlan = async (e) => {
     e.preventDefault();
-    setPlanMsg('');
     if (!newPlan.key || !newPlan.name) return;
-    try {
-      await apiClient.post('/admin/plans', {
-        key: newPlan.key,
-        name: newPlan.name,
-        pricePaise: Number(newPlan.pricePaise),
-        limits: { projects: 25, reportsPerMonth: 100, aiAnswersPerMonth: 50 },
-      });
-      setNewPlan({ key: '', name: '', pricePaise: 149900 });
-      setPlanMsg('Plan created.');
-      loadData();
-    } catch (err) {
-      setPlanMsg(err.response?.data?.message || 'Could not create plan.');
-    }
-  };
-
-  const handleTogglePlan = async (plan) => {
-    await apiClient.patch(`/admin/plans/${plan.id || plan._id}/status`, { isActive: !plan.isActive }).catch(() => {});
+    await apiClient.post('/admin/plans', {
+      key: newPlan.key,
+      name: newPlan.name,
+      pricePaise: Number(newPlan.pricePaise),
+      limits: { projects: 25, reportsPerMonth: 100, aiAnswersPerMonth: 50 },
+    }).catch(() => {});
+    setNewPlan({ key: '', name: '', pricePaise: 149900 });
     loadData();
   };
 
-  const kpis = [
-    { label: 'Total Customers', value: metrics.totalCustomers, delta: 'Live DB', icon: Users },
-    { label: 'Active Paid', value: metrics.activePaidSubscriptions ?? metrics.activePayingCount ?? 0, delta: 'Paying', icon: CreditCard },
-    { label: 'Monthly Recurring Revenue', value: `₹${((metrics.mrrPaise || 0) / 100).toLocaleString('en-IN')}`, delta: 'INR/mo', icon: TrendingUp },
-    { label: 'Monthly Churn', value: metrics.churnRatePercent != null ? `${metrics.churnRatePercent}%` : 'N/A', delta: 'Period', icon: Activity },
-  ];
-
-  const filteredCustomers = customers.filter(
-    (c) => c.name?.toLowerCase().includes(search.toLowerCase()) || c.email?.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleTogglePlan = async (p) => {
+    await apiClient.patch(`/admin/plans/${p.id || p._id}/status`, { isActive: !p.isActive }).catch(() => {});
+    loadData();
+  };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
+    <div className="min-h-screen bg-[#0D0D0F] text-[#F4F3F0] p-6 lg:p-8 space-y-6 rounded-2xl">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#242428] pb-5">
         <div>
-          <span className="text-xs uppercase tracking-widest text-[var(--color-accent)] font-semibold">
-            {tab === 'overview' ? 'Executive Overview' : `Admin · ${tab}`}
-          </span>
-          <h1 className="text-4xl font-editorial mt-1">Administrator Portal</h1>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#A89BC8] font-medium">Revenue Intelligence</p>
+          <h1 className="text-3xl font-semibold tracking-tight mt-1">Revenue intelligence</h1>
+          <p className="text-xs text-[#9E9CA6] mt-1">Subscription revenue, growth, and retention — with precision.</p>
         </div>
-        <div className="text-xs text-[var(--color-text-secondary)]">Currency: INR · All timestamps UTC</div>
+        <div className="flex items-center gap-2 text-xs">
+          <span className="px-3 py-1.5 rounded-lg bg-[#17171B] border border-[#2A2A30] text-[#D8D6DF]">Last 6 months</span>
+          <span className="px-2.5 py-1 rounded-full bg-[#24211D] text-[#D8C3A5] border border-[#3B352D]">
+            {liveStats ? `Live DB (${liveStats.totalCustomers} customers)` : 'Demo data'}
+          </span>
+        </div>
       </div>
 
       {tab === 'overview' && (
         <>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {kpis.map((kpi, idx) => {
-              const Icon = kpi.icon;
-              return (
-                <motion.div
-                  key={kpi.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.06, duration: 0.28 }}
-                  className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col justify-between"
-                >
-                  <div className="flex items-center justify-between text-[var(--color-text-secondary)] mb-3">
-                    <span className="text-xs font-medium uppercase tracking-wider">{kpi.label}</span>
-                    <Icon className="w-4 h-4 text-[var(--color-brand)]" />
-                  </div>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-2xl font-semibold tabular-nums">{kpi.value}</p>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-brand)] font-medium">
-                      {kpi.delta}
-                    </span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-6">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-              className="lg:col-span-2 p-6 lg:p-8 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]"
-            >
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h2 className="text-2xl font-editorial">MRR Growth Trajectory</h2>
-                  <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-                    Normalized monthly recurring revenue in INR
-                  </p>
-                </div>
-                <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-brand)] font-medium">
-                  +9.7% MoM
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: 'MRR', value: liveStats?.mrrPaise ? `₹${(liveStats.mrrPaise / 100).toLocaleString('en-IN')}` : '₹4,82,000', delta: '+12.4%' },
+              { label: 'ARR', value: liveStats?.arrPaise ? `₹${(liveStats.arrPaise / 100).toLocaleString('en-IN')}` : '₹57,84,000', delta: '+12.4%' },
+              { label: 'Paid subscribers', value: liveStats?.activePayingCount || 312, delta: '+8.0%' },
+              { label: 'Churn rate', value: liveStats?.churnRatePercent != null ? `${liveStats.churnRatePercent}%` : '1.8%', delta: '-0.6 pp' },
+            ].map((k) => (
+              <div key={k.label} className="p-5 rounded-2xl bg-[#141417] border border-[#242428]">
+                <p className="text-xs text-[#9E9CA6]">{k.label}</p>
+                <p className="text-2xl font-semibold tabular-nums mt-1.5">{k.value}</p>
+                <span className="inline-block mt-2 text-[11px] px-2 py-0.5 rounded bg-[#1E2420] text-[#86EFAC]">
+                  {k.delta}
                 </span>
               </div>
+            ))}
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-8 p-6 rounded-2xl bg-[#141417] border border-[#242428]">
+              <h2 className="text-base font-medium mb-1">Monthly MRR and growth</h2>
+              <p className="text-xs text-[#9E9CA6] mb-5">MRR by subscription tier (stacked) with total MRR trend</p>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={metrics.revenueTrend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="mrrGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#263D33" stopOpacity={0.32} />
-                        <stop offset="95%" stopColor="#263D33" stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E6DF" vertical={false} />
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#202823',
-                        color: '#F5F3EA',
-                        border: 'none',
-                        borderRadius: '10px',
-                        fontSize: '12px',
-                      }}
-                    />
-                    <Area type="monotone" dataKey="mrr" stroke="#263D33" strokeWidth={2.5} fillOpacity={1} fill="url(#mrrGradient)" />
-                  </AreaChart>
+                  <ComposedChart data={MONTHLY_DATA}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#242428" vertical={false} />
+                    <XAxis dataKey="month" stroke="#7A7882" fontSize={11} />
+                    <YAxis stroke="#7A7882" fontSize={11} />
+                    <Tooltip contentStyle={{ backgroundColor: '#1B1B1F', borderColor: '#2E2E35', borderRadius: '10px', fontSize: '12px' }} />
+                    <Bar dataKey="starter" stackId="a" fill="#DDD6C7" />
+                    <Bar dataKey="team" stackId="a" fill="#8A8694" />
+                    <Bar dataKey="pro" stackId="a" fill="#B5A8D5" />
+                    <Bar dataKey="enterprise" stackId="a" fill="#7E6FA8" radius={[4, 4, 0, 0]} />
+                    <Line type="monotone" dataKey="total" stroke="#D8C3A5" strokeWidth={2} dot={{ r: 3, fill: '#D8C3A5' }} />
+                  </ComposedChart>
                 </ResponsiveContainer>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.22 }}
-              className="p-6 lg:p-8 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col justify-between"
-            >
+            <div className="lg:col-span-4 p-6 rounded-2xl bg-[#141417] border border-[#242428] flex flex-col justify-between">
               <div>
-                <h2 className="text-2xl font-editorial">Plan Mix</h2>
-                <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">Active subscription distribution</p>
+                <h2 className="text-base font-medium mb-1">Subscription tier distribution</h2>
+                <p className="text-xs text-[#9E9CA6] mb-5">Paid subscribers by plan</p>
+                <div className="space-y-4">
+                  {TIERS.map((t) => (
+                    <div key={t.name}>
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span>{t.name}</span>
+                        <span className="tabular-nums text-[#D8D6DF]">{t.count} ({t.pct}%)</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-[#222227] overflow-hidden">
+                        <div className="h-full rounded-full" style={{ width: `${t.pct * 2.5}%`, backgroundColor: t.color }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={[
-                        { name: 'Free', value: 44 },
-                        { name: 'Starter', value: 38 },
-                        { name: 'Professional', value: 36 },
-                        { name: 'Enterprise', value: 10 },
-                      ]}
-                      innerRadius={52}
-                      outerRadius={78}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
-                      <Cell fill="#D8DAD1" />
-                      <Cell fill="#8B7248" />
-                      <Cell fill="#263D33" />
-                      <Cell fill="#59645D" />
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+              <div className="pt-4 border-t border-[#242428] flex items-baseline justify-between">
+                <span className="text-xs text-[#9E9CA6]">Total paid subscribers</span>
+                <span className="text-2xl font-semibold tabular-nums">312</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs text-[var(--color-text-secondary)]">
-                <span>● Free (44)</span>
-                <span>● Starter (38)</span>
-                <span>● Pro (36)</span>
-                <span>● Enterprise (10)</span>
-              </div>
-            </motion.div>
+            </div>
           </div>
         </>
       )}
 
       {tab === 'customers' && (
-        <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-2xl font-editorial">Customer Directory</h2>
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]" />
+        <div className="p-6 rounded-2xl bg-[#141417] border border-[#242428] space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-lg font-medium">Customer Directory</h2>
+            <div className="relative w-64">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A7882]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name or email..."
-                className="w-full pl-9 pr-3 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm min-h-[40px]"
+                placeholder="Search customer..."
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#0D0D0F] border border-[#2A2A30] text-sm"
               />
             </div>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                  <th className="py-3 font-medium">Name</th>
-                  <th className="py-3 font-medium">Email</th>
-                  <th className="py-3 font-medium">Status</th>
-                  <th className="py-3 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredCustomers.map((c) => (
-                  <tr key={c.id || c._id} className="border-b border-[var(--color-border)] last:border-0">
-                    <td className="py-3.5 font-medium">{c.name}</td>
-                    <td className="py-3.5 text-[var(--color-text-secondary)]">{c.email}</td>
-                    <td className="py-3.5 capitalize">{c.status}</td>
-                    <td className="py-3.5">
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b border-[#242428] text-[#9E9CA6]">
+                <th className="py-2.5">Name</th>
+                <th className="py-2.5">Email</th>
+                <th className="py-2.5">Status</th>
+                <th className="py-2.5">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {customers
+                .filter((c) => c.name?.toLowerCase().includes(search.toLowerCase()) || c.email?.toLowerCase().includes(search.toLowerCase()))
+                .map((c) => (
+                  <tr key={c.id || c._id} className="border-b border-[#242428] last:border-0">
+                    <td className="py-3">{c.name}</td>
+                    <td className="py-3 text-[#9E9CA6]">{c.email}</td>
+                    <td className="py-3 capitalize">{c.status}</td>
+                    <td className="py-3">
                       <button
                         type="button"
                         onClick={() => handleToggleUser(c)}
-                        className="text-xs px-3 py-1.5 rounded border border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]"
+                        className="text-xs px-3 py-1 rounded bg-[#222227] hover:bg-[#2E2E35]"
                       >
                         {c.status === 'active' ? 'Suspend' : 'Activate'}
                       </button>
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+            </tbody>
+          </table>
         </div>
       )}
 
       {tab === 'plans' && (
-        <div className="space-y-6">
-          <form onSubmit={handleCreatePlan} className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-4">
-            <h2 className="text-2xl font-editorial">Create New Plan</h2>
-            {planMsg && <p className="text-sm text-[var(--color-brand)]">{planMsg}</p>}
+        <div className="space-y-5">
+          <form onSubmit={handleCreatePlan} className="p-6 rounded-2xl bg-[#141417] border border-[#242428] space-y-4">
+            <h2 className="text-lg font-medium">Create Plan</h2>
             <div className="grid sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                placeholder="Key (e.g. growth)"
-                value={newPlan.key}
-                onChange={(e) => setNewPlan({ ...newPlan, key: e.target.value })}
-                className="px-3 py-2 rounded border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm"
-              />
-              <input
-                type="text"
-                placeholder="Name (e.g. Growth)"
-                value={newPlan.name}
-                onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
-                className="px-3 py-2 rounded border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm"
-              />
-              <input
-                type="number"
-                placeholder="Price (paise)"
-                value={newPlan.pricePaise}
-                onChange={(e) => setNewPlan({ ...newPlan, pricePaise: e.target.value })}
-                className="px-3 py-2 rounded border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm"
-              />
+              <input type="text" placeholder="Key" value={newPlan.key} onChange={(e) => setNewPlan({ ...newPlan, key: e.target.value })} className="px-3 py-2 rounded-lg bg-[#0D0D0F] border border-[#2A2A30] text-sm" />
+              <input type="text" placeholder="Name" value={newPlan.name} onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })} className="px-3 py-2 rounded-lg bg-[#0D0D0F] border border-[#2A2A30] text-sm" />
+              <input type="number" placeholder="Price (paise)" value={newPlan.pricePaise} onChange={(e) => setNewPlan({ ...newPlan, pricePaise: e.target.value })} className="px-3 py-2 rounded-lg bg-[#0D0D0F] border border-[#2A2A30] text-sm" />
             </div>
-            <button type="submit" className="px-4 py-2 rounded bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium inline-flex items-center gap-1.5">
+            <button type="submit" className="px-4 py-2 rounded-lg bg-[#D8C3A5] text-[#0D0D0F] text-sm font-medium inline-flex items-center gap-1.5">
               <Plus className="w-4 h-4" /> Create Plan
             </button>
           </form>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid sm:grid-cols-4 gap-4">
             {plans.map((p) => (
-              <div key={p.id || p._id} className="p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col justify-between">
+              <div key={p.id || p._id} className="p-5 rounded-2xl bg-[#141417] border border-[#242428] flex flex-col justify-between">
                 <div>
-                  <p className="font-editorial text-xl">{p.name}</p>
+                  <p className="font-medium text-lg">{p.name}</p>
                   <p className="text-xl font-semibold tabular-nums mt-1">₹{(p.pricePaise / 100).toLocaleString('en-IN')}/mo</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleTogglePlan(p)}
-                  className="mt-4 text-xs px-3 py-1.5 rounded border border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]"
-                >
+                <button type="button" onClick={() => handleTogglePlan(p)} className="mt-4 text-xs px-3 py-1.5 rounded bg-[#222227]">
                   {p.isActive ? 'Deactivate' : 'Activate'}
                 </button>
               </div>
@@ -321,58 +234,30 @@ export default function AdminDashboard() {
       )}
 
       {tab === 'audit' && (
-        <div className="space-y-6">
-          <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-            <h2 className="text-2xl font-editorial mb-4">Security &amp; Billing Audit Logs</h2>
-            {auditLogs.length === 0 ? (
-              <p className="text-sm text-[var(--color-text-secondary)]">No audit events recorded yet.</p>
-            ) : (
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                    <th className="py-2">Action</th>
-                    <th className="py-2">Entity</th>
-                    <th className="py-2">Timestamp (UTC)</th>
+        <div className="p-6 rounded-2xl bg-[#141417] border border-[#242428]">
+          <h2 className="text-lg font-medium mb-4">Audit Logs</h2>
+          {auditLogs.length === 0 ? (
+            <p className="text-sm text-[#9E9CA6]">No audit events recorded yet.</p>
+          ) : (
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="border-b border-[#242428] text-[#9E9CA6]">
+                  <th className="py-2">Action</th>
+                  <th className="py-2">Entity</th>
+                  <th className="py-2">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody>
+                {auditLogs.map((l) => (
+                  <tr key={l._id} className="border-b border-[#242428] last:border-0">
+                    <td className="py-2.5">{l.action}</td>
+                    <td className="py-2.5">{l.entityType}</td>
+                    <td className="py-2.5 text-[#9E9CA6]">{new Date(l.createdAt).toISOString()}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {auditLogs.map((log) => (
-                    <tr key={log._id} className="border-b border-[var(--color-border)] last:border-0">
-                      <td className="py-3 font-medium">{log.action}</td>
-                      <td className="py-3">{log.entityType}</td>
-                      <td className="py-3 text-[var(--color-text-secondary)]">{new Date(log.createdAt).toISOString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-
-          <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-            <h2 className="text-2xl font-editorial mb-4">Customer AI Query Usage (Aggregates)</h2>
-            {aiUsage.length === 0 ? (
-              <p className="text-sm text-[var(--color-text-secondary)]">No AI queries recorded yet.</p>
-            ) : (
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                    <th className="py-2">Feature</th>
-                    <th className="py-2">Status</th>
-                    <th className="py-2">Timestamp (UTC)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {aiUsage.map((u) => (
-                    <tr key={u._id} className="border-b border-[var(--color-border)] last:border-0">
-                      <td className="py-3 font-medium">{u.feature}</td>
-                      <td className="py-3">{u.status}</td>
-                      <td className="py-3 text-[var(--color-text-secondary)]">{new Date(u.createdAt).toISOString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
     </div>
