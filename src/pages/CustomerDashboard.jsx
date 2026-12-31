@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, RadialBarChart, RadialBar, PolarAngleAxis, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { Plus, Trash2, Download, Send, Sparkles, FileText } from 'lucide-react';
 import apiClient from '../api/client';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
@@ -113,22 +113,29 @@ export default function CustomerDashboard() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="grid sm:grid-cols-3 gap-4 pt-2">
               {[
-                { label: 'Active Projects', used: projects.length, limit: usage.projects.limit, color: 'bg-[#C7B28B]' },
-                { label: 'Monthly Reports', used: usage.reports.used, limit: usage.reports.limit, color: 'bg-[#9B8BB4]' },
+                { label: 'Active Projects', used: projects.length, limit: usage.projects.limit, fill: '#C7B28B' },
+                { label: 'Monthly Reports', used: usage.reports.used, limit: usage.reports.limit, fill: '#9B8BB4' },
+                { label: 'AI Answers', used: usage.aiAnswers.used, limit: usage.aiAnswers.limit, fill: '#6EE7B7' },
               ].map((q) => {
                 const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
                 return (
-                  <div key={q.label}>
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#E5DFD3] font-medium">{q.label}</span>
-                      <span className="tabular-nums text-[#9C9488]">
-                        {q.used} / {q.limit} <span className="text-[#C7B28B] ml-2">{pct}%</span>
-                      </span>
+                  <div key={q.label} className="p-3 rounded-xl bg-[#1C1A17] border border-[#2A2622] flex items-center gap-3">
+                    <div className="w-16 h-16 shrink-0">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <RadialBarChart innerRadius="70%" outerRadius="100%" data={[{ value: pct, fill: q.fill }]} startAngle={90} endAngle={-270}>
+                          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+                          <RadialBar background={{ fill: '#2A2622' }} dataKey="value" cornerRadius={6} />
+                        </RadialBarChart>
+                      </ResponsiveContainer>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#1C1A17] overflow-hidden">
-                      <div className={`h-full ${q.color} rounded-full transition-all duration-300`} style={{ width: `${pct}%` }} />
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#9C9488] truncate">{q.label}</p>
+                      <p className="text-sm font-semibold tabular-nums mt-0.5">
+                        {q.used} / {q.limit}
+                      </p>
+                      <p className="text-[11px] font-medium" style={{ color: q.fill }}>{pct}% used</p>
                     </div>
                   </div>
                 );
@@ -302,8 +309,8 @@ export default function CustomerDashboard() {
           </div>
 
           <div className="lg:col-span-6 p-5 rounded-2xl bg-[#141312] border border-[#24211E] flex flex-col justify-between">
-            <div className="flex flex-col items-center pb-5 border-b border-[#24211E]">
-              <img src={aiLogo} alt="" className="w-36 h-16 object-contain mb-2" />
+            <div className="flex flex-col items-center pb-4 border-b border-[#24211E]">
+              <img src={aiLogo} alt="" className="w-12 h-8 object-contain mb-1" />
               <span className="text-xs uppercase tracking-widest text-[#C7B28B]">
                 Subscription intelligence
               </span>
