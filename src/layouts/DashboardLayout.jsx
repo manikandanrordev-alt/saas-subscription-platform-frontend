@@ -7,7 +7,6 @@ import {
   CreditCard,
   Shield,
   Users,
-  FileText,
   Sparkles,
   FolderKanban,
   Receipt,
@@ -31,9 +30,9 @@ export default function DashboardLayout() {
   const adminNav = [
     { to: '/admin', label: 'Overview', icon: Shield },
     { to: '/admin?tab=customers', label: 'Customers', icon: Users },
-    { to: '/admin?tab=plans', label: 'Manage Plans', icon: CreditCard },
-    { to: '/admin?tab=audit', label: 'Audit & AI Logs', icon: Activity },
-    { to: '/pricing', label: 'Public Pricing', icon: FileText },
+    { to: '/admin?tab=plans', label: 'Subscriptions', icon: CreditCard },
+    { to: '/admin?tab=audit', label: 'Billing & Audit', icon: Activity },
+    { to: '/pricing', label: 'Public Pricing', icon: Sparkles },
   ];
 
   const customerNav = [
@@ -47,16 +46,16 @@ export default function DashboardLayout() {
   const navItems = user?.role === 'admin' ? adminNav : customerNav;
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[#0B0A09] text-[#F5F3EA]">
       <aside
         className={`w-full ${
           collapsed ? 'md:w-20' : 'md:w-60'
-        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex flex-col justify-between transition-all duration-200`}
+        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[#24211E] bg-[#11100F] p-4 flex flex-col justify-between transition-all duration-200`}
       >
         <div>
           <div className="flex items-center justify-between mb-6 px-1">
             {!collapsed && (
-              <Link to="/" className="font-editorial text-xl text-[var(--color-brand)] tracking-tight">
+              <Link to="/" className="text-lg font-semibold tracking-tight text-[#F5F3EA]">
                 SaaS Platform
               </Link>
             )}
@@ -64,7 +63,7 @@ export default function DashboardLayout() {
               type="button"
               onClick={() => setCollapsed((v) => !v)}
               aria-label="Toggle sidebar"
-              className="p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)]"
+              className="p-2 rounded-lg text-[#9C9488] hover:bg-[#1C1A17]"
             >
               {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
             </button>
@@ -80,17 +79,17 @@ export default function DashboardLayout() {
                   to={item.to}
                   title={collapsed ? item.label : undefined}
                   className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[42px] ${
-                    isActive ? 'text-[#F5F3EA]' : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
+                    isActive ? 'text-[#F5F3EA]' : 'text-[#9C9488] hover:text-[#F5F3EA] hover:bg-[#1C1A17]'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="activeNavPill"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-xl bg-[var(--color-brand)] -z-0"
+                      className="absolute inset-0 rounded-xl bg-[#24211E] border border-[#38332E] -z-0"
                     />
                   )}
-                  <Icon className="w-4 h-4 shrink-0 relative z-10" />
+                  <Icon className="w-4 h-4 shrink-0 relative z-10 text-[#C7B28B]" />
                   {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
                 </Link>
               );
@@ -98,22 +97,22 @@ export default function DashboardLayout() {
           </nav>
         </div>
 
-        <div className="pt-4 border-t border-[var(--color-border)] mt-4">
+        <div className="pt-4 border-t border-[#24211E] mt-4">
           {!collapsed && (
             <div className="flex items-center gap-2.5 mb-3 px-2">
-              <div className="w-8 h-8 rounded-full bg-[var(--color-brand)] text-[#F5F3EA] flex items-center justify-center text-xs font-semibold shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#24211E] border border-[#C7B28B]/40 text-[#F5F3EA] flex items-center justify-center text-xs font-semibold shrink-0">
                 {(user?.name || 'U')[0].toUpperCase()}
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-medium truncate">{user?.name || 'User'}</p>
-                <p className="text-[11px] text-[var(--color-text-secondary)] truncate">{user?.email}</p>
+                <p className="text-[11px] text-[#9C9488] truncate">{user?.email}</p>
               </div>
             </div>
           )}
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)] min-h-[40px]"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#9C9488] hover:text-[#F5F3EA] hover:bg-[#1C1A17] min-h-[40px]"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Sign out</span>}
