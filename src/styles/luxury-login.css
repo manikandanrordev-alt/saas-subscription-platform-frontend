@@ -240,67 +240,183 @@
 
 @media (min-width: 1050px) and (min-height: 700px) {
   .lux-auth {
-    --unit: min(0.06305vw, 0.10081svh);
-    padding: 24px 5.4vw;
+    --u: min(0.0630517vw, 0.10080645svh);
+    min-height: 100svh;
+    width: 100%;
+    display: grid;
     align-items: center;
     justify-items: end;
+    padding: 20px 5.36vw 20px 24px;
+    font-family: "Avenir Next", Inter, "Segoe UI", Arial, sans-serif;
   }
 
   .lux-auth__panel {
-    width: calc(512 * var(--unit));
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: calc(512 * var(--u));
+    min-height: calc(682 * var(--u));
     max-width: 100%;
-    padding:
-      calc(34 * var(--unit))
-      calc(44 * var(--unit))
-      calc(40 * var(--unit));
-    border-radius: calc(22 * var(--unit));
-  }
-
-  .lux-auth__title {
-    font-family: "Avenir Next", Inter, "Segoe UI", sans-serif;
-    font-size: calc(60 * var(--unit));
-    font-weight: 500;
-    line-height: 1.07;
-    letter-spacing: -0.055em;
-    margin-bottom: calc(26 * var(--unit));
+    margin-block-end: calc(28 * var(--u));
+    padding: calc(34 * var(--u)) calc(45 * var(--u)) calc(44 * var(--u));
+    border-radius: calc(22 * var(--u));
+    border: 1.5px solid rgba(255, 246, 233, 0.88);
+    background:
+      radial-gradient(ellipse at 70% 90%, #eadbca 0%, transparent 55%),
+      linear-gradient(125deg, #ded1c0 0%, #eee4d8 35%, #c1b6a9 100%);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.28),
+      inset 0 1px 3px rgba(255, 255, 255, 0.5),
+      0 0 20px rgba(233, 205, 168, 0.12);
   }
 
   .lux-auth__kicker {
-    font-size: calc(22 * var(--unit));
+    margin: 0;
+    font-family: inherit;
+    font-size: calc(22 * var(--u));
     font-weight: 500;
+    line-height: calc(29 * var(--u));
+    letter-spacing: -0.5px;
+    color: #1c1916;
   }
 
-  .lux-auth__label {
-    font-size: max(14px, calc(17 * var(--unit)));
+  .lux-auth__rule {
+    display: block;
+    width: calc(56 * var(--u));
+    height: calc(4 * var(--u));
+    margin: calc(22 * var(--u)) 0 calc(24 * var(--u));
+    background: #b99a76;
+  }
+
+  .lux-auth__title {
+    margin: 0 0 calc(30 * var(--u));
+    font-family: inherit;
+    font-size: calc(60 * var(--u));
     font-weight: 500;
-  }
-
-  .lux-auth__input-wrap {
-    height: calc(54 * var(--unit));
-  }
-
-  .lux-auth__input {
-    font-size: max(16px, calc(17 * var(--unit)));
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    color: #1b1816;
   }
 
   .lux-auth__form {
-    gap: calc(22 * var(--unit));
+    display: grid;
+    gap: 0;
+    margin: 0;
+  }
+
+  .lux-auth__field {
+    display: grid;
+    gap: calc(7 * var(--u));
+  }
+
+  .lux-auth__field + .lux-auth__field {
+    margin-top: calc(27 * var(--u));
+  }
+
+  .lux-auth__label {
+    font-size: max(14px, calc(18 * var(--u)));
+    font-weight: 500;
+    line-height: calc(24 * var(--u));
+    color: #211d19;
+  }
+
+  .lux-auth__input-wrap {
+    height: calc(52 * var(--u));
+    padding: 0 calc(18 * var(--u));
+    gap: calc(16 * var(--u));
+    border-radius: calc(12 * var(--u));
+    border: 1px solid rgba(255, 252, 244, 0.9);
+    background: linear-gradient(115deg, #f1e9de, #e3d9ce);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      0 3px 6px rgba(70, 49, 30, 0.12);
+  }
+
+  .lux-auth__input {
+    height: 100%;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: max(16px, calc(17 * var(--u)));
+    font-weight: 400;
+    color: #211d19;
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+
+  .lux-auth__input::placeholder {
+    color: #777067;
+    opacity: 1;
+    font-weight: 400;
+  }
+
+  .lux-auth__icon {
+    width: calc(24 * var(--u));
+    height: calc(24 * var(--u));
+    flex-basis: calc(24 * var(--u));
+    stroke-width: 1.5;
+  }
+
+  .lux-auth__forgot {
+    justify-self: end;
+    margin-top: calc(13 * var(--u));
+    font-size: max(14px, calc(17 * var(--u)));
+    font-weight: 400;
+    line-height: calc(26 * var(--u));
+    text-underline-offset: 3px;
   }
 
   .lux-auth__submit {
-    min-height: calc(63 * var(--unit));
-    font-size: calc(23 * var(--unit));
-    font-weight: 600;
-  }
-
-  .lux-auth__footer {
-    font-size: calc(21 * var(--unit));
+    width: 100%;
+    min-height: calc(63 * var(--u));
+    margin-top: calc(34 * var(--u));
+    padding: calc(10 * var(--u));
+    border-radius: calc(15 * var(--u));
+    border: 1.5px solid #ead0ae;
+    background: linear-gradient(175deg, #332c23 0%, #191715 45%, #211d17 100%);
+    font-family: inherit;
+    font-size: calc(23 * var(--u));
+    font-weight: 500;
+    color: #fff6eb;
+    box-shadow:
+      inset 0 1px 7px rgba(255, 217, 165, 0.25),
+      0 5px 12px rgba(63, 44, 28, 0.25),
+      0 0 4px rgba(255, 235, 211, 0.8);
   }
 
   .lux-auth__divider {
-    margin:
-      calc(38 * var(--unit))
-      0
-      calc(25 * var(--unit));
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--u));
+    margin: calc(38 * var(--u)) 0 calc(26 * var(--u));
+  }
+
+  .lux-auth__divider span {
+    width: calc(76 * var(--u));
+    height: calc(4 * var(--u));
+    background: #b19371;
+  }
+
+  .lux-auth__footer {
+    text-align: center;
+    font-family: inherit;
+    font-size: calc(21 * var(--u));
+    font-weight: 500;
+    line-height: calc(29 * var(--u));
+  }
+
+  .lux-auth__footer .lux-auth__link {
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+
+  .lux-auth__help {
+    top: calc(24 * var(--u));
+    right: 3.2vw;
+    font-size: calc(23 * var(--u));
+    font-weight: 400;
   }
 }
