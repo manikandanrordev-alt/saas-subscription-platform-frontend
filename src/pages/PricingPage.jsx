@@ -15,7 +15,7 @@ export default function PricingPage() {
         <div className="mb-14">
           <Link
             to={backTo}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141312] border border-[#24211E] text-sm font-medium text-[#C7B28B] hover:border-[#C7B28B] transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141312] border border-[#24211E] text-sm font-medium text-[#F5F3EA] hover:border-[#C7B28B] transition-colors"
           >
             &larr; {backLabel}
           </Link>
