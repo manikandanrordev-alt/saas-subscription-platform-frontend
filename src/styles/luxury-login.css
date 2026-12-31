@@ -240,7 +240,7 @@
 
 @media (min-width: 1050px) and (min-height: 700px) {
   .lux-auth {
-    --u: min(0.0432vw, 0.072svh);
+    --u: clamp(0.68px, 0.056vw, 0.92px);
 
     min-height: 100svh;
     width: 100%;
