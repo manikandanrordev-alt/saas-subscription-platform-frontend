@@ -76,7 +76,7 @@ export default function DashboardLayout() {
         } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[#24211E] bg-[#11100F] bg-[radial-gradient(ellipse_at_bottom_left,rgba(199,178,139,0.14),transparent_55%)] p-4 flex-col justify-between transition-all duration-200`}
       >
         <div>
-          <div className="flex items-center justify-between mb-6 px-1">
+          <div className="hidden md:flex items-center justify-between mb-6 px-1">
             {!collapsed && (
               <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#F5F3EA]">
                 <img src={brandLogo} alt="" className="w-7 h-7 object-contain" />
