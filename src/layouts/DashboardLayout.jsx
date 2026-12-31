@@ -43,8 +43,8 @@ export default function DashboardLayout() {
   const navItems = user?.role === 'admin' ? adminNav : customerNav;
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
-      <aside className="w-full md:w-72 border-b md:border-b-0 md:border-r border-[var(--color-border)] bg-[var(--color-surface)] p-6 flex flex-col justify-between">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
+      <aside className="w-full md:w-72 md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[var(--color-border)] bg-[var(--color-surface)] p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-8">
             <Link to="/" className="font-editorial text-2xl text-[var(--color-brand)] tracking-tight">
@@ -113,7 +113,7 @@ export default function DashboardLayout() {
           </span>
         </header>
 
-        <main className="flex-1 p-6 lg:p-10 max-w-7xl w-full mx-auto">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-10 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
