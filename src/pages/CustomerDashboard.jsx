@@ -1,54 +1,80 @@
+import { motion } from 'motion/react';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
 
 export default function CustomerDashboard() {
   const { subscription, usage, invoices } = MOCK_CUSTOMER_SUMMARY;
 
+  const quotas = [
+    { label: 'Active Projects', used: usage.projects.used, limit: usage.projects.limit },
+    { label: 'Monthly Reports', used: usage.reports.used, limit: usage.reports.limit },
+    { label: 'AI Support Answers', used: usage.aiAnswers.used, limit: usage.aiAnswers.limit },
+  ];
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-editorial">Customer Workspace</h1>
-        <p className="text-sm text-[var(--color-text-secondary)]">
-          Current plan, monthly quota usage, and recent invoices (Mock data).
-        </p>
+      <div className="border-b border-[var(--color-border)] pb-6">
+        <span className="text-xs uppercase tracking-widest text-[var(--color-accent)] font-semibold">
+          Workspace Overview
+        </span>
+        <h1 className="text-4xl font-editorial mt-1">Customer Dashboard</h1>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-6">
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">Current Plan</p>
-          <p className="text-2xl font-editorial mt-1">{subscription.planName}</p>
-          <p className="text-xs text-[var(--color-text-secondary)] mt-1">Status: {subscription.status}</p>
-        </div>
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">Active Projects</p>
-          <p className="text-2xl font-semibold tabular-nums mt-1">
-            {usage.projects.used} / {usage.projects.limit}
-          </p>
-        </div>
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">AI Answers</p>
-          <p className="text-2xl font-semibold tabular-nums mt-1">
-            {usage.aiAnswers.used} / {usage.aiAnswers.limit}
-          </p>
-        </div>
+      <div className="grid sm:grid-cols-3 gap-5">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-6 rounded-[var(--radius-card)] bg-[var(--color-brand)] text-[#F5F3EA]"
+        >
+          <p className="text-xs uppercase tracking-wider text-[#C7B28B]">Current Plan</p>
+          <p className="text-3xl font-editorial mt-2">{subscription.planName}</p>
+          <p className="text-xs text-[#AFC2AF] mt-2 capitalize">Status: {subscription.status}</p>
+        </motion.div>
+
+        {quotas.slice(0, 2).map((q, idx) => {
+          const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
+          return (
+            <motion.div
+              key={q.label}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: (idx + 1) * 0.06 }}
+              className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col justify-between"
+            >
+              <div>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">{q.label}</p>
+                <p className="text-2xl font-semibold tabular-nums mt-2">
+                  {q.used} <span className="text-sm font-normal text-[var(--color-text-secondary)]">/ {q.limit}</span>
+                </p>
+              </div>
+              <div className="w-full h-2 rounded-full bg-[var(--color-surface-secondary)] mt-4 overflow-hidden">
+                <div className="h-full bg-[var(--color-brand)] rounded-full" style={{ width: `${pct}%` }} />
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
-      <div className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-        <h2 className="text-xl font-editorial mb-4">Recent Invoices</h2>
+      <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
+        <h2 className="text-2xl font-editorial mb-4">Recent Invoices</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead>
               <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                <th className="py-2">Invoice #</th>
-                <th className="py-2">Amount</th>
-                <th className="py-2">Status</th>
+                <th className="py-3 font-medium">Invoice #</th>
+                <th className="py-3 font-medium">Amount</th>
+                <th className="py-3 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
               {invoices.map((inv) => (
                 <tr key={inv.id} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="py-3 font-medium">{inv.invoiceNumber}</td>
-                  <td className="py-3 tabular-nums">₹{(inv.amountPaise / 100).toLocaleString('en-IN')}</td>
-                  <td className="py-3 capitalize">{inv.status}</td>
+                  <td className="py-3.5 font-medium">{inv.invoiceNumber}</td>
+                  <td className="py-3.5 tabular-nums">₹{(inv.amountPaise / 100).toLocaleString('en-IN')}</td>
+                  <td className="py-3.5">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs bg-[var(--color-surface-secondary)] text-[var(--color-brand)] capitalize">
+                      {inv.status}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

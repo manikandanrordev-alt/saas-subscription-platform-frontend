@@ -1,49 +1,108 @@
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from 'recharts';
+import { motion } from 'motion/react';
+import { Users, CreditCard, TrendingUp, Activity } from 'lucide-react';
 import { MOCK_ADMIN_METRICS } from '../mocks/fixtures';
 
 export default function AdminDashboard() {
   const m = MOCK_ADMIN_METRICS;
 
+  const kpis = [
+    { label: 'Total Customers', value: m.totalCustomers, delta: '+12% mo', icon: Users },
+    { label: 'Active Paid', value: m.activePaidSubscriptions, delta: '65.6% conv', icon: CreditCard },
+    { label: 'Monthly Recurring Revenue', value: `₹${(m.mrrPaise / 100).toLocaleString('en-IN')}`, delta: '+9.7% mo', icon: TrendingUp },
+    { label: 'Monthly Churn', value: `${m.churnRatePercent}%`, delta: 'Healthy', icon: Activity },
+  ];
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-editorial">Administrator Portal</h1>
-        <p className="text-sm text-[var(--color-text-secondary)]">
-          Deterministic revenue, subscription, and churn overview (Mock data).
-        </p>
-      </div>
-
-      <div className="grid sm:grid-cols-4 gap-4">
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs text-[var(--color-text-secondary)]">Total Customers</p>
-          <p className="text-2xl font-semibold tabular-nums mt-1">{m.totalCustomers}</p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
+        <div>
+          <span className="text-xs uppercase tracking-widest text-[var(--color-accent)] font-semibold">
+            Executive Overview
+          </span>
+          <h1 className="text-4xl font-editorial mt-1">Administrator Portal</h1>
         </div>
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs text-[var(--color-text-secondary)]">Active Paid</p>
-          <p className="text-2xl font-semibold tabular-nums mt-1">{m.activePaidSubscriptions}</p>
-        </div>
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs text-[var(--color-text-secondary)]">MRR</p>
-          <p className="text-2xl font-semibold tabular-nums mt-1">
-            ₹{(m.mrrPaise / 100).toLocaleString('en-IN')}
-          </p>
-        </div>
-        <div className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <p className="text-xs text-[var(--color-text-secondary)]">Churn Rate</p>
-          <p className="text-2xl font-semibold tabular-nums mt-1">{m.churnRatePercent}%</p>
+        <div className="text-xs text-[var(--color-text-secondary)]">
+          Currency: INR · All timestamps UTC
         </div>
       </div>
 
-      <div className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-        <h2 className="text-xl font-editorial mb-4">MRR Trend (INR)</h2>
-        <div className="h-64 w-full">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {kpis.map((kpi, idx) => {
+          const Icon = kpi.icon;
+          return (
+            <motion.div
+              key={kpi.label}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.06, duration: 0.28 }}
+              className="p-5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between text-[var(--color-text-secondary)] mb-3">
+                <span className="text-xs font-medium uppercase tracking-wider">{kpi.label}</span>
+                <Icon className="w-4 h-4 text-[var(--color-brand)]" />
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums">{kpi.value}</p>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-brand)] font-medium">
+                  {kpi.delta}
+                </span>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-2xl font-editorial">MRR Growth Trajectory</h2>
+            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+              Normalized monthly recurring revenue in INR
+            </p>
+          </div>
+          <span className="text-xs px-3 py-1 rounded-full border border-[var(--color-border)] text-[var(--color-text-secondary)]">
+            Last 3 Months
+          </span>
+        </div>
+
+        <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={m.revenueTrend}>
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="mrr" fill="#263D33" radius={[6, 6, 0, 0]} />
-            </BarChart>
+            <AreaChart data={m.revenueTrend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="mrrGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#263D33" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#263D33" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5E6DF" vertical={false} />
+              <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  borderColor: '#D8DAD1',
+                  borderRadius: '10px',
+                  fontSize: '12px',
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="mrr"
+                stroke="#263D33"
+                strokeWidth={2.5}
+                fillOpacity={1}
+                fill="url(#mrrGradient)"
+              />
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       </div>
