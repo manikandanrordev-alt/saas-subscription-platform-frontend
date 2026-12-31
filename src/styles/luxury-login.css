@@ -211,8 +211,8 @@
   opacity: 1;
   visibility: visible;
   filter: none;
-  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(1.02);
-  transition: transform 650ms cubic-bezier(.22, 1, .36, 1);
+  transform: none;
+  transition: none;
 }
 
 .lux-auth__panel {
@@ -240,7 +240,7 @@
 
 @media (min-width: 1050px) and (min-height: 700px) {
   .lux-auth {
-    --u: min(0.0630517vw, 0.10080645svh);
+    --u: calc(min(0.0630517vw, 0.10080645svh) * 0.9);
 
     min-height: 100svh;
     width: 100%;

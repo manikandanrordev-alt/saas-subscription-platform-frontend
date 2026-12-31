@@ -70,7 +70,7 @@ export default function LuxuryLogin({
   }
 
   return (
-    <main className={`lux-auth${register ? ' lux-auth--register' : ''}`} onPointerMove={move} onPointerLeave={reset}>
+    <main className={`lux-auth${register ? ' lux-auth--register' : ''}`}>
       <div className="lux-auth__scene" aria-hidden="true">
         <img
           src={sculptureImage}
