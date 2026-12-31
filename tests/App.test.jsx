@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import App from '../src/App';
 
 describe('M2 Frontend Prototype', () => {
-  it('renders landing page with official project title', () => {
+  it('renders landing page with brand title', () => {
     render(<App />);
-    expect(screen.getByText(/Subscription-Based SaaS Management Platform/i)).toBeInTheDocument();
+    expect(screen.getByText(/SaaS Platform/i)).toBeInTheDocument();
   });
 });
