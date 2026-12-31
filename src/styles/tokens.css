@@ -1,0 +1,42 @@
+:root {
+  /* Light / Default Quiet Luxury Palette */
+  --color-canvas: #F7F5F0;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #EFEEE8;
+  --color-text-primary: #202522;
+  --color-text-secondary: #59645D;
+  --color-brand: #263D33;
+  --color-brand-hover: #1D2F27;
+  --color-accent: #8B7248;
+  --color-border: #D8DAD1;
+  --color-focus: #263D33;
+
+  /* Semantic Status */
+  --color-success: #263D33;
+  --color-warning: #8B6514;
+  --color-error: #8C2D2D;
+
+  /* Typography */
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+
+  /* Radii & Motion */
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --ease-editorial: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+}
+
+[data-theme='dark'] {
+  --color-canvas: #151A17;
+  --color-surface: #202823;
+  --color-surface-secondary: #28322C;
+  --color-text-primary: #F5F3EA;
+  --color-text-secondary: #AAB3A9;
+  --color-brand: #AFC2AF;
+  --color-brand-hover: #C4D4C4;
+  --color-accent: #C7B28B;
+  --color-border: #414C43;
+  --color-focus: #AFC2AF;
+}
