@@ -11,6 +11,7 @@ import ConceptA from './prototypes/ConceptA';
 import ConceptB from './prototypes/ConceptB';
 import ConceptC from './prototypes/ConceptC';
 import { useAuthStore } from './stores/authStore';
+import brandLogo from './assets/logos/brand-logo.png.png';
 
 function ProtectedRoute({ children, allowedRole }) {
   const user = useAuthStore((s) => s.user);
@@ -18,8 +19,9 @@ function ProtectedRoute({ children, allowedRole }) {
 
   if (isInitializing) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0A09] text-[#9C9488] text-sm">
-        <span className="animate-pulse">Restoring workspace…</span>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#0B0A09] text-[#9C9488] text-sm">
+        <img src={brandLogo} alt="" className="w-10 h-10 object-contain animate-pulse" />
+        <span>Restoring workspace…</span>
       </div>
     );
   }

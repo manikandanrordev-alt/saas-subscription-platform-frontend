@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, ShieldCheck, Layers, Sparkles, CheckCircle2, Lock } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import brandLogo from '../assets/logos/brand-logo.png.png';
 
 export default function LandingPage() {
   const user = useAuthStore((s) => s.user);
@@ -10,8 +11,9 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#0B0A09] text-[#F5F3EA]">
       <header className="sticky top-0 z-30 border-b border-[#24211E] bg-[#0B0A09]/90 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="text-xl font-semibold tracking-tight text-[#F5F3EA]">
-            SaaS Platform
+          <Link to="/" className="flex items-center gap-2.5 text-xl font-semibold tracking-tight text-[#F5F3EA]">
+            <img src={brandLogo} alt="" className="w-7 h-7 object-contain" />
+            <span>SaaS Platform</span>
           </Link>
           <nav className="flex items-center gap-5">
             <Link to="/pricing" className="text-sm font-medium text-[#9C9488] hover:text-[#F5F3EA]">
