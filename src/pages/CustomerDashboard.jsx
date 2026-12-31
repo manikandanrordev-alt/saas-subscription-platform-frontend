@@ -94,18 +94,25 @@ export default function CustomerDashboard() {
 
       {tab === 'overview' && (
         <div className="grid lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-5">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-2 p-6 rounded-2xl bg-[#141312] bg-[radial-gradient(ellipse_at_top_right,rgba(199,178,139,0.08),transparent_55%)] border border-[#24211E] space-y-6">
+            <div className="grid grid-cols-3 gap-4 pb-5 border-b border-[#24211E]">
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#9C9488]">Current Plan</p>
-                <p className="text-2xl font-semibold mt-1">{subscription.planName}</p>
+                <p className="text-[11px] uppercase tracking-wider text-[#9C9488]">Your subscription</p>
+                <p className="text-xl font-semibold mt-1">{subscription.planName}</p>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs bg-[#1C1A17] text-[#C7B28B] border border-[#2A2622] capitalize">
-                {subscription.status}
-              </span>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-[#9C9488]">Billing cycle</p>
+                <p className="text-sm font-medium mt-1.5 text-[#E5DFD3]">Monthly · INR</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[11px] uppercase tracking-wider text-[#9C9488]">Status</p>
+                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs bg-[#1C1A17] text-[#C7B28B] border border-[#38332E] capitalize">
+                  {subscription.status}
+                </span>
+              </div>
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-4">
               {[
                 { label: 'Active Projects', used: projects.length, limit: usage.projects.limit, color: 'bg-[#C7B28B]' },
                 { label: 'Monthly Reports', used: usage.reports.used, limit: usage.reports.limit, color: 'bg-[#9B8BB4]' },
@@ -114,11 +121,13 @@ export default function CustomerDashboard() {
                 return (
                   <div key={q.label}>
                     <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9C9488]">{q.label}</span>
-                      <span className="tabular-nums">{q.used} / {q.limit}</span>
+                      <span className="text-[#E5DFD3] font-medium">{q.label}</span>
+                      <span className="tabular-nums text-[#9C9488]">
+                        {q.used} / {q.limit} <span className="text-[#C7B28B] ml-2">{pct}%</span>
+                      </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-[#1C1A17] overflow-hidden">
-                      <div className={`h-full ${q.color} rounded-full`} style={{ width: `${pct}%` }} />
+                      <div className={`h-full ${q.color} rounded-full transition-all duration-300`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
