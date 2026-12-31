@@ -266,23 +266,23 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[540px] text-sm text-left">
               <thead>
                 <tr className="border-b border-[#24211E] text-[#9C9488]">
-                  <th className="py-3 font-medium">Name</th>
-                  <th className="py-3 font-medium">Email</th>
-                  <th className="py-3 font-medium">Status</th>
-                  <th className="py-3 font-medium">Action</th>
+                  <th className="py-3 pr-4 font-medium whitespace-nowrap">Name</th>
+                  <th className="py-3 pr-4 font-medium whitespace-nowrap">Email</th>
+                  <th className="py-3 pr-4 font-medium whitespace-nowrap">Status</th>
+                  <th className="py-3 font-medium whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredCustomers.map((c) => (
                   <tr key={c.id || c._id} className="border-b border-[#24211E] last:border-0">
-                    <td className="py-3.5 font-medium">{c.name}</td>
-                    <td className="py-3.5 text-[#9C9488]">{c.email}</td>
-                    <td className="py-3.5 capitalize">{c.status}</td>
-                    <td className="py-3.5">
+                    <td className="py-3.5 pr-4 font-medium whitespace-nowrap">{c.name}</td>
+                    <td className="py-3.5 pr-4 text-[#9C9488] whitespace-nowrap">{c.email}</td>
+                    <td className="py-3.5 pr-4 capitalize whitespace-nowrap">{c.status}</td>
+                    <td className="py-3.5 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleToggleUser(c)}
