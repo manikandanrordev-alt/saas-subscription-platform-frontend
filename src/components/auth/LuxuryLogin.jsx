@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import sculptureImage from '../../assets/luxury-sculpture.png';
 import '../../styles/luxury-login.css';
 
 function Icon({ name }) {
@@ -70,7 +71,15 @@ export default function LuxuryLogin({
 
   return (
     <main className={`lux-auth${register ? ' lux-auth--register' : ''}`} onPointerMove={move} onPointerLeave={reset}>
-      <div className="lux-auth__scene" aria-hidden="true"><div className="lux-auth__art" /></div>
+      <div className="lux-auth__scene" aria-hidden="true">
+        <img
+          src={sculptureImage}
+          alt=""
+          className="lux-auth__artwork"
+          fetchPriority="high"
+          draggable={false}
+        />
+      </div>
       {helpHref && <a className="lux-auth__help" href={helpHref}>Help</a>}
       <section className="lux-auth__panel" aria-labelledby="lux-title">
         <p className="lux-auth__kicker">Subscription workspace</p>
