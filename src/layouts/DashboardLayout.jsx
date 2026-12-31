@@ -13,6 +13,8 @@ import {
   Activity,
   PanelLeftClose,
   PanelLeftOpen,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import brandLogo from '../assets/logos/brand-logo.png.png';
@@ -22,6 +24,7 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -47,17 +50,36 @@ export default function DashboardLayout() {
   const navItems = user?.role === 'admin' ? adminNav : customerNav;
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[#0B0A09] text-[#F5F3EA]">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[#0B0A09] text-[#F5F3EA] overflow-x-hidden">
+      {/* Mobile Top Bar */}
+      <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-[#24211E] bg-[#11100F] shrink-0">
+        <Link to="/" className="flex items-center gap-2 text-base font-semibold text-[#F5F3EA]">
+          <img src={brandLogo} alt="" className="w-6 h-6 object-contain" />
+          <span>SaaS Platform</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Toggle mobile menu"
+          className="p-2 rounded-lg text-[#E5DFD3] hover:bg-[#1C1A17]"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Sidebar (desktop fixed, mobile slide-down) */}
       <aside
-        className={`w-full ${
+        className={`${
+          mobileOpen ? 'flex' : 'hidden'
+        } md:flex w-full ${
           collapsed ? 'md:w-20' : 'md:w-60'
-        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[#24211E] bg-[#11100F] bg-[radial-gradient(ellipse_at_bottom_left,rgba(199,178,139,0.14),transparent_55%)] p-4 flex flex-col justify-between transition-all duration-200`}
+        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[#24211E] bg-[#11100F] bg-[radial-gradient(ellipse_at_bottom_left,rgba(199,178,139,0.14),transparent_55%)] p-4 flex-col justify-between transition-all duration-200`}
       >
         <div>
           <div className="flex items-center justify-between mb-6 px-1">
             {!collapsed && (
-              <Link to="/" className="flex flex-col items-start gap-1 text-lg font-semibold tracking-tight text-[#F5F3EA]">
-                <img src={brandLogo} alt="" className="w-10 h-10 object-contain" />
+              <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#F5F3EA]">
+                <img src={brandLogo} alt="" className="w-7 h-7 object-contain" />
                 <span>SaaS Platform</span>
               </Link>
             )}
