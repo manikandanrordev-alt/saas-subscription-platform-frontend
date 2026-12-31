@@ -10,34 +10,69 @@ import {
   Tooltip,
 } from 'recharts';
 import { motion } from 'motion/react';
-import { Users, CreditCard, TrendingUp, Activity, Search } from 'lucide-react';
+import { Users, CreditCard, TrendingUp, Activity, Search, Plus } from 'lucide-react';
 import apiClient from '../api/client';
-import { MOCK_ADMIN_METRICS, MOCK_PLANS } from '../mocks/fixtures';
+import { MOCK_ADMIN_METRICS } from '../mocks/fixtures';
 
 export default function AdminDashboard() {
   const [searchParams] = useSearchParams();
   const tab = searchParams.get('tab') || 'overview';
   const [metrics, setMetrics] = useState(MOCK_ADMIN_METRICS);
+  const [customers, setCustomers] = useState([]);
+  const [plans, setPlans] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
+  const [aiUsage, setAiUsage] = useState([]);
   const [search, setSearch] = useState('');
+  const [newPlan, setNewPlan] = useState({ key: '', name: '', pricePaise: 149900 });
+  const [planMsg, setPlanMsg] = useState('');
+
+  const loadData = () => {
+    apiClient.get('/admin/dashboard').then((r) => r.data?.data && setMetrics((p) => ({ ...p, ...r.data.data }))).catch(() => {});
+    if (tab === 'customers') {
+      apiClient.get('/admin/users').then((r) => setCustomers(r.data?.data || [])).catch(() => {});
+    }
+    if (tab === 'plans') {
+      apiClient.get('/plans').then((r) => setPlans(r.data?.data || [])).catch(() => {});
+    }
+    if (tab === 'audit') {
+      apiClient.get('/admin/audit-logs').then((r) => setAuditLogs(r.data?.data || [])).catch(() => {});
+      apiClient.get('/admin/ai/usage').then((r) => setAiUsage(r.data?.data || [])).catch(() => {});
+    }
+  };
 
   useEffect(() => {
-    apiClient
-      .get('/admin/dashboard')
-      .then((res) => {
-        if (res.data?.data) {
-          setMetrics((prev) => ({ ...prev, ...res.data.data }));
-        }
-      })
-      .catch(() => {});
-
-    if (tab === 'audit') {
-      apiClient
-        .get('/admin/audit-logs')
-        .then((res) => setAuditLogs(res.data?.data || []))
-        .catch(() => {});
-    }
+    loadData();
   }, [tab]);
+
+  const handleToggleUser = async (user) => {
+    const nextStatus = user.status === 'active' ? 'suspended' : 'active';
+    await apiClient.patch(`/admin/users/${user.id || user._id}/status`, { status: nextStatus }).catch(() => {});
+    loadData();
+  };
+
+  const handleCreatePlan = async (e) => {
+    e.preventDefault();
+    setPlanMsg('');
+    if (!newPlan.key || !newPlan.name) return;
+    try {
+      await apiClient.post('/admin/plans', {
+        key: newPlan.key,
+        name: newPlan.name,
+        pricePaise: Number(newPlan.pricePaise),
+        limits: { projects: 25, reportsPerMonth: 100, aiAnswersPerMonth: 50 },
+      });
+      setNewPlan({ key: '', name: '', pricePaise: 149900 });
+      setPlanMsg('Plan created.');
+      loadData();
+    } catch (err) {
+      setPlanMsg(err.response?.data?.message || 'Could not create plan.');
+    }
+  };
+
+  const handleTogglePlan = async (plan) => {
+    await apiClient.patch(`/admin/plans/${plan.id || plan._id}/status`, { isActive: !plan.isActive }).catch(() => {});
+    loadData();
+  };
 
   const kpis = [
     { label: 'Total Customers', value: metrics.totalCustomers, delta: 'Live DB', icon: Users },
@@ -46,11 +81,9 @@ export default function AdminDashboard() {
     { label: 'Monthly Churn', value: metrics.churnRatePercent != null ? `${metrics.churnRatePercent}%` : 'N/A', delta: 'Period', icon: Activity },
   ];
 
-  const sampleCustomers = [
-    { id: 'c1', name: 'Demo Customer', email: 'customer@example.com', plan: 'Free', status: 'active' },
-    { id: 'c2', name: 'Aarav Mehta', email: 'aarav@example.com', plan: 'Professional', status: 'active' },
-    { id: 'c3', name: 'Priya Nair', email: 'priya@example.com', plan: 'Starter', status: 'active' },
-  ].filter((c) => c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()));
+  const filteredCustomers = customers.filter(
+    (c) => c.name?.toLowerCase().includes(search.toLowerCase()) || c.email?.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="space-y-8">
@@ -61,9 +94,7 @@ export default function AdminDashboard() {
           </span>
           <h1 className="text-4xl font-editorial mt-1">Administrator Portal</h1>
         </div>
-        <div className="text-xs text-[var(--color-text-secondary)]">
-          Currency: INR · All timestamps UTC
-        </div>
+        <div className="text-xs text-[var(--color-text-secondary)]">Currency: INR · All timestamps UTC</div>
       </div>
 
       {tab === 'overview' && (
@@ -95,18 +126,7 @@ export default function AdminDashboard() {
           </div>
 
           <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-2xl font-editorial">MRR Growth Trajectory</h2>
-                <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-                  Normalized monthly recurring revenue in INR
-                </p>
-              </div>
-              <span className="text-xs px-3 py-1 rounded-full border border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                Last 3 Months
-              </span>
-            </div>
-
+            <h2 className="text-2xl font-editorial mb-4">MRR Growth Trajectory</h2>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={metrics.revenueTrend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
@@ -119,22 +139,8 @@ export default function AdminDashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E6DF" vertical={false} />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: '#59645D', fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      borderColor: '#D8DAD1',
-                      borderRadius: '10px',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="mrr"
-                    stroke="#263D33"
-                    strokeWidth={2.5}
-                    fillOpacity={1}
-                    fill="url(#mrrGradient)"
-                  />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="mrr" stroke="#263D33" strokeWidth={2.5} fillOpacity={1} fill="url(#mrrGradient)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -145,12 +151,7 @@ export default function AdminDashboard() {
       {tab === 'customers' && (
         <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-editorial">Customer Directory</h2>
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                Search and monitor registered customer accounts and active plans.
-              </p>
-            </div>
+            <h2 className="text-2xl font-editorial">Customer Directory</h2>
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]" />
               <input
@@ -169,20 +170,24 @@ export default function AdminDashboard() {
                 <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
                   <th className="py-3 font-medium">Name</th>
                   <th className="py-3 font-medium">Email</th>
-                  <th className="py-3 font-medium">Plan</th>
                   <th className="py-3 font-medium">Status</th>
+                  <th className="py-3 font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {sampleCustomers.map((c) => (
-                  <tr key={c.id} className="border-b border-[var(--color-border)] last:border-0">
+                {filteredCustomers.map((c) => (
+                  <tr key={c.id || c._id} className="border-b border-[var(--color-border)] last:border-0">
                     <td className="py-3.5 font-medium">{c.name}</td>
                     <td className="py-3.5 text-[var(--color-text-secondary)]">{c.email}</td>
-                    <td className="py-3.5">{c.plan}</td>
+                    <td className="py-3.5 capitalize">{c.status}</td>
                     <td className="py-3.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs bg-[var(--color-surface-secondary)] text-[var(--color-brand)] capitalize">
-                        {c.status}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleUser(c)}
+                        className="text-xs px-3 py-1.5 rounded border border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]"
+                      >
+                        {c.status === 'active' ? 'Suspend' : 'Activate'}
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -193,16 +198,52 @@ export default function AdminDashboard() {
       )}
 
       {tab === 'plans' && (
-        <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <h2 className="text-2xl font-editorial mb-4">Subscription Plans</h2>
+        <div className="space-y-6">
+          <form onSubmit={handleCreatePlan} className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-4">
+            <h2 className="text-2xl font-editorial">Create New Plan</h2>
+            {planMsg && <p className="text-sm text-[var(--color-brand)]">{planMsg}</p>}
+            <div className="grid sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                placeholder="Key (e.g. growth)"
+                value={newPlan.key}
+                onChange={(e) => setNewPlan({ ...newPlan, key: e.target.value })}
+                className="px-3 py-2 rounded border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm"
+              />
+              <input
+                type="text"
+                placeholder="Name (e.g. Growth)"
+                value={newPlan.name}
+                onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
+                className="px-3 py-2 rounded border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm"
+              />
+              <input
+                type="number"
+                placeholder="Price (paise)"
+                value={newPlan.pricePaise}
+                onChange={(e) => setNewPlan({ ...newPlan, pricePaise: e.target.value })}
+                className="px-3 py-2 rounded border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm"
+              />
+            </div>
+            <button type="submit" className="px-4 py-2 rounded bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium inline-flex items-center gap-1.5">
+              <Plus className="w-4 h-4" /> Create Plan
+            </button>
+          </form>
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {MOCK_PLANS.map((p) => (
-              <div key={p.id} className="p-5 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-canvas)]">
-                <p className="font-editorial text-xl">{p.name}</p>
-                <p className="text-xl font-semibold tabular-nums mt-1">₹{(p.pricePaise / 100).toLocaleString('en-IN')}/mo</p>
-                <p className="text-xs text-[var(--color-text-secondary)] mt-2">
-                  {p.limits.projects === -1 ? 'Unlimited' : p.limits.projects} projects · {p.limits.aiAnswersPerMonth} AI/mo
-                </p>
+            {plans.map((p) => (
+              <div key={p.id || p._id} className="p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col justify-between">
+                <div>
+                  <p className="font-editorial text-xl">{p.name}</p>
+                  <p className="text-xl font-semibold tabular-nums mt-1">₹{(p.pricePaise / 100).toLocaleString('en-IN')}/mo</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleTogglePlan(p)}
+                  className="mt-4 text-xs px-3 py-1.5 rounded border border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]"
+                >
+                  {p.isActive ? 'Deactivate' : 'Activate'}
+                </button>
               </div>
             ))}
           </div>
@@ -210,15 +251,12 @@ export default function AdminDashboard() {
       )}
 
       {tab === 'audit' && (
-        <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
-          <h2 className="text-2xl font-editorial mb-2">Security &amp; Billing Audit Logs</h2>
-          <p className="text-sm text-[var(--color-text-secondary)] mb-4">
-            Immutable trail of plan updates, payment verifications, and admin actions.
-          </p>
-          {auditLogs.length === 0 ? (
-            <p className="text-sm text-[var(--color-text-secondary)] py-6">No audit events recorded yet.</p>
-          ) : (
-            <div className="overflow-x-auto">
+        <div className="space-y-6">
+          <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <h2 className="text-2xl font-editorial mb-4">Security &amp; Billing Audit Logs</h2>
+            {auditLogs.length === 0 ? (
+              <p className="text-sm text-[var(--color-text-secondary)]">No audit events recorded yet.</p>
+            ) : (
               <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
@@ -237,8 +275,34 @@ export default function AdminDashboard() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
+            )}
+          </div>
+
+          <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <h2 className="text-2xl font-editorial mb-4">Customer AI Query Usage (Aggregates)</h2>
+            {aiUsage.length === 0 ? (
+              <p className="text-sm text-[var(--color-text-secondary)]">No AI queries recorded yet.</p>
+            ) : (
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
+                    <th className="py-2">Feature</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2">Timestamp (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {aiUsage.map((u) => (
+                    <tr key={u._id} className="border-b border-[var(--color-border)] last:border-0">
+                      <td className="py-3 font-medium">{u.feature}</td>
+                      <td className="py-3">{u.status}</td>
+                      <td className="py-3 text-[var(--color-text-secondary)]">{new Date(u.createdAt).toISOString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
       )}
     </div>
