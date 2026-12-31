@@ -1,0 +1,182 @@
+/* Scoped design: import AFTER any global legacy stylesheet. */
+.lux-auth, .lux-auth * { box-sizing: border-box; }
+.lux-auth {
+  --ink: #1c1916;
+  --champagne: #b99a76;
+  --field: #eee6db;
+  --mx: 0px; --my: 0px; --rx: 0deg; --ry: 0deg;
+  isolation: isolate;
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  width: 100%;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding: 72px 5.4vw 80px;
+  overflow: hidden;
+  background: #100f0e;
+  color: var(--ink);
+  font-family: "Avenir Next", Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: light;
+}
+.lux-auth__scene {
+  pointer-events: none;
+  position: absolute; inset: 0; z-index: -2;
+  overflow: hidden;
+  perspective: 1200px;
+}
+.lux-auth__art {
+  position: absolute; inset: -2%;
+  background: url("./assets/luxury-sculpture.png") center center / cover no-repeat;
+  transform: translate3d(var(--mx), var(--my), 0) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .65s cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+.lux-auth__art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 27% 32%, rgba(255,222,178,.14), transparent 40%);
+  mix-blend-mode: screen;
+  animation: lux-light 8s ease-in-out infinite alternate;
+}
+@keyframes lux-light {
+  from { opacity: .12; transform: translate(-7%, -5%); }
+  to { opacity: .65; transform: translate(8%, 9%); }
+}
+.lux-auth__help {
+  position: absolute; top: 24px; right: 3.2vw;
+  color: #faf3eb; font-size: 21px; font-weight: 400;
+  text-decoration: none; border-bottom: 2px solid var(--champagne);
+  transition: color .2s, border-color .2s;
+}
+.lux-auth__help:hover { color: #e4c8a4; border-color: #fff; }
+.lux-auth__panel {
+  position: relative; width: min(100%, 512px);
+  padding: 34px 44px 40px;
+  border: 1.5px solid rgba(255,247,236,.88);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 73% 88%, #e9daca 0%, transparent 53%),
+    linear-gradient(122deg, #ded1c1 0%, #eee4d8 30%, #c1b6a9 100%);
+  box-shadow: 0 35px 75px #0005, inset 0 0 0 1px #ffffff55, 0 0 28px #f3d5ad13;
+  animation: lux-arrival .8s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes lux-arrival {
+  from { opacity: 0; transform: translate3d(18px,20px,0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+.lux-auth__kicker { font-size: 22px; font-weight: 500; margin: 0; letter-spacing: -.6px; }
+.lux-auth__rule { display: block; width: 56px; height: 4px; background: var(--champagne); margin: 23px 0 24px; }
+.lux-auth__title {
+  margin: 0 0 26px; font-family: inherit; font-size: clamp(40px, 3.8vw, 60px);
+  font-weight: 500; letter-spacing: -.055em; line-height: 1.07;
+  color: var(--ink);
+}
+.lux-auth__form { display: grid; gap: 22px; margin: 0; }
+.lux-auth__field { display: grid; gap: 7px; min-width: 0; }
+.lux-auth__label { color: var(--ink); font-size: 17px; font-weight: 550; }
+.lux-auth__input-wrap {
+  position: relative; display: flex; align-items: center; gap: 15px;
+  height: 54px; border: 1px solid #fffbf2;
+  border-radius: 12px; padding: 0 17px;
+  background: linear-gradient(120deg, #f0e8dd, #e0d6ca);
+  box-shadow: inset 0 1px 1px #fff8, 0 3px 6px #4a372013;
+  transition: box-shadow .25s, border-color .25s, transform .25s;
+}
+.lux-auth__input-wrap:focus-within {
+  border-color: #987753; box-shadow: 0 0 0 3px #b99a7645, 0 5px 12px #4a37201a;
+  transform: translateY(-1px);
+}
+.lux-auth__icon {
+  flex: 0 0 24px; width: 24px; height: 24px; color: #27231f;
+  stroke: currentColor; stroke-width: 1.5; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.lux-auth__input {
+  appearance: none; border: 0; outline: 0; box-shadow: none;
+  background: transparent; color: var(--ink); min-width: 0;
+  width: 100%; height: 100%; padding: 0; border-radius: 0;
+  font: 400 17px/1.4 "Avenir Next", Inter, "Segoe UI", Arial, sans-serif;
+}
+.lux-auth__input::placeholder { color: #746d65; opacity: 1; }
+.lux-auth__input:-webkit-autofill,
+.lux-auth__input:-webkit-autofill:hover,
+.lux-auth__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #1c1916 !important;
+  -webkit-box-shadow: 0 0 0 1000px #eee6db inset !important;
+  caret-color: #1c1916;
+}
+.lux-auth__reveal {
+  background: transparent; border: 0; border-left: 1px solid #55453630;
+  flex: 0 0 43px; display: grid; place-items: center;
+  padding: 3px 0 3px 12px; cursor: pointer; color: #26221d;
+}
+.lux-auth__forgot { justify-self: end; margin-top: -9px; }
+.lux-auth__link {
+  color: #211d19; font: inherit; font-weight: 500;
+  text-decoration: underline; text-underline-offset: 4px;
+  background: transparent; border: 0; padding: 0;
+  cursor: pointer;
+}
+.lux-auth__link:hover { color: #785b3c; }
+.lux-auth__submit {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; place-items: center; min-height: 63px; width: 100%;
+  margin-top: 8px; padding: 12px; border: 1.5px solid #f4d8b7;
+  border-radius: 15px; color: #fff4e5;
+  background: linear-gradient(175deg, #30291f 0%, #181614 50%, #252019 100%);
+  box-shadow: inset 0 1px 7px #f5c99836, 0 5px 12px #5d44254d, 0 0 5px #fff1d9;
+  font-family: inherit; font-size: 23px; font-weight: 600;
+  cursor: pointer; transition: transform .25s, box-shadow .25s;
+}
+.lux-auth__submit::after {
+  content: ""; position: absolute; inset: -100% -20%; z-index: -1;
+  background: linear-gradient(115deg, transparent 42%, #ffe4c563 50%, transparent 58%);
+  transform: translateX(-125%); transition: transform .8s cubic-bezier(.22,1,.36,1);
+}
+.lux-auth__submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: inset 0 1px 8px #ffdba564, 0 9px 20px #4c352d60; }
+.lux-auth__submit:hover::after { transform: translateX(125%); }
+.lux-auth__submit:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+.lux-auth__submit:disabled { opacity: .65; cursor: wait; }
+.lux-auth__divider {
+  display: flex; align-items: center; gap: 6px; margin: 38px 0 25px;
+}
+.lux-auth__divider::before, .lux-auth__divider::after { content: ""; flex: 1; height: 1px; background: #574b3e69; }
+.lux-auth__divider span { width: 76px; height: 4px; background: #b19371; }
+.lux-auth__footer { text-align: center; font-size: 21px; }
+.lux-auth__error { margin: 0; font-size: 15px; color: #702e28; background: #fff1e980; padding: 10px 12px; border-radius: 8px; }
+.lux-auth :is(a,button):focus-visible { outline: 2px solid #835b31; outline-offset: 5px; }
+.lux-auth__help:focus-visible { outline-color: #f3d5ad !important; }
+.lux-auth--register .lux-auth__panel { padding-top: 28px; padding-bottom: 28px; }
+.lux-auth--register .lux-auth__form { gap: 14px; }
+.lux-auth--register .lux-auth__rule { margin: 14px 0 18px; }
+.lux-auth--register .lux-auth__title { font-size: clamp(36px,3.4vw,52px); margin-bottom: 20px; }
+.lux-auth--register .lux-auth__divider { margin: 22px 0 16px; }
+@media (min-width: 1050px) {
+  .lux-auth__panel { width: clamp(410px,32.3vw,560px); }
+}
+@media (max-height: 850px) and (min-width: 761px) {
+  .lux-auth { padding-top: 52px; padding-bottom: 35px; }
+  .lux-auth__panel { padding: 26px 34px 28px; }
+  .lux-auth__rule { margin: 16px 0 18px; }
+  .lux-auth__title { margin-bottom: 20px; }
+  .lux-auth__form { gap: 16px; }
+  .lux-auth__divider { margin: 25px 0 17px; }
+}
+@media (max-width: 760px) {
+  .lux-auth { padding: 28vh 20px 32px; justify-items: center; align-items: start; }
+  .lux-auth__art { background-size: auto 70%; background-position: 25% top; background-color: #100f0e; }
+  .lux-auth__scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 15%, #100f0e 68%); }
+  .lux-auth__panel { width: min(100%, 480px); padding: 28px 24px; }
+  .lux-auth__title { font-size: clamp(38px, 8vw, 48px); }
+  .lux-auth__kicker { font-size: 18px; }
+  .lux-auth__help { top: 16px; right: 20px; font-size: 17px; }
+  .lux-auth__form { gap: 17px; }
+  .lux-auth__divider { margin: 24px 0 18px; }
+  .lux-auth__footer { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lux-auth *, .lux-auth *::before, .lux-auth *::after { animation: none !important; transition: none !important; }
+  .lux-auth__art { transform: none !important; }
+}
