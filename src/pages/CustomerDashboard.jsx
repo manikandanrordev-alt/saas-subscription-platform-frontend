@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { Plus, Trash2, Download, Send } from 'lucide-react';
+import { Plus, Trash2, Download, Send, Sparkles, FileText } from 'lucide-react';
 import apiClient from '../api/client';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
 
@@ -28,7 +27,7 @@ export default function CustomerDashboard() {
   };
 
   useEffect(() => {
-    if (tab === 'projects') loadProjects();
+    if (tab === 'projects' || tab === 'overview') loadProjects();
     if (tab === 'invoices' || tab === 'overview') loadInvoices();
   }, [tab]);
 
@@ -83,62 +82,66 @@ export default function CustomerDashboard() {
     }
   };
 
-  const quotas = [
-    { label: 'Active Projects', used: projects.length || usage.projects.used, limit: usage.projects.limit },
-    { label: 'Monthly Reports', used: usage.reports.used, limit: usage.reports.limit },
-  ];
-
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[var(--color-border)] pb-6">
-        <span className="text-xs uppercase tracking-widest text-[var(--color-accent)] font-semibold">
-          {tab === 'overview' ? 'Workspace Overview' : `Workspace · ${tab}`}
+    <div className="space-y-6 text-[#F5F3EA]">
+      <div className="border-b border-[#24211E] pb-5">
+        <span className="text-[11px] uppercase tracking-widest text-[#C7B28B] font-semibold">
+          {tab === 'overview' ? 'Subscription Control Center' : `Workspace · ${tab}`}
         </span>
-        <h1 className="text-4xl font-editorial mt-1">Customer Dashboard</h1>
+        <h1 className="text-3xl font-semibold tracking-tight mt-1">Customer Dashboard</h1>
       </div>
 
       {tab === 'overview' && (
-        <div className="grid sm:grid-cols-3 gap-5">
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-6 rounded-[var(--radius-card)] bg-[var(--color-brand)] text-[#F5F3EA]"
-          >
-            <p className="text-xs uppercase tracking-wider text-[#C7B28B]">Current Plan</p>
-            <p className="text-3xl font-editorial mt-2">{subscription.planName}</p>
-            <p className="text-xs text-[#AFC2AF] mt-2 capitalize">Status: {subscription.status}</p>
-          </motion.div>
+        <div className="grid lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-2 p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase tracking-wider text-[#9C9488]">Current Plan</p>
+                <p className="text-2xl font-semibold mt-1">{subscription.planName}</p>
+              </div>
+              <span className="px-3 py-1 rounded-full text-xs bg-[#1C1A17] text-[#C7B28B] border border-[#2A2622] capitalize">
+                {subscription.status}
+              </span>
+            </div>
 
-          {quotas.map((q, idx) => {
-            const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
-            return (
-              <motion.div
-                key={q.label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: (idx + 1) * 0.06 }}
-                className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col justify-between"
-              >
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">{q.label}</p>
-                  <p className="text-2xl font-semibold tabular-nums mt-2">
-                    {q.used} <span className="text-sm font-normal text-[var(--color-text-secondary)]">/ {q.limit}</span>
-                  </p>
-                </div>
-                <div className="w-full h-2 rounded-full bg-[var(--color-surface-secondary)] mt-4 overflow-hidden">
-                  <div className="h-full bg-[var(--color-brand)] rounded-full" style={{ width: `${pct}%` }} />
-                </div>
-              </motion.div>
-            );
-          })}
+            <div className="space-y-3 pt-2">
+              {[
+                { label: 'Active Projects', used: projects.length, limit: usage.projects.limit, color: 'bg-[#C7B28B]' },
+                { label: 'Monthly Reports', used: usage.reports.used, limit: usage.reports.limit, color: 'bg-[#9B8BB4]' },
+              ].map((q) => {
+                const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
+                return (
+                  <div key={q.label}>
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="text-[#9C9488]">{q.label}</span>
+                      <span className="tabular-nums">{q.used} / {q.limit}</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-[#1C1A17] overflow-hidden">
+                      <div className={`h-full ${q.color} rounded-full`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#141312] border border-[#24211E] flex flex-col justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-wider text-[#C7B28B] mb-2">Recent Projects</p>
+              <p className="text-sm text-[#9C9488]">
+                {projects.length === 0 ? 'No projects created yet.' : `${projects.length} active projects in workspace.`}
+              </p>
+            </div>
+            <p className="text-xs text-[#9C9488] mt-4">Invoices: {invoices.length}</p>
+          </div>
         </div>
       )}
 
       {tab === 'projects' && (
-        <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-6">
-          <h2 className="text-2xl font-editorial">Active Projects</h2>
+        <div className="p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-5">
+          <h2 className="text-xl font-semibold">Active Projects</h2>
           {projectError && (
-            <div className="p-3 rounded bg-[#FDECEC] text-[var(--color-error)] text-sm">{projectError}</div>
+            <div className="p-3 rounded-xl bg-[#3B1818] text-[#FCA5A5] text-sm border border-[#7F1D1D]">{projectError}</div>
           )}
           <form onSubmit={handleCreateProject} className="flex gap-3">
             <input
@@ -146,27 +149,27 @@ export default function CustomerDashboard() {
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
               placeholder="New project name..."
-              className="flex-1 px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm min-h-[44px]"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#2A2622] bg-[#0B0A09] text-sm text-[#F5F3EA] min-h-[44px]"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium flex items-center gap-1.5 min-h-[44px]"
+              className="px-4 py-2.5 rounded-xl bg-[#C7B28B] text-[#0B0A09] text-sm font-semibold flex items-center gap-1.5 min-h-[44px]"
             >
               <Plus className="w-4 h-4" /> Create
             </button>
           </form>
 
           {projects.length === 0 ? (
-            <p className="text-sm text-[var(--color-text-secondary)]">No projects yet. Create one above.</p>
+            <p className="text-sm text-[#9C9488]">No projects yet. Create one above.</p>
           ) : (
-            <ul className="divide-y divide-[var(--color-border)]">
+            <ul className="divide-y divide-[#24211E]">
               {projects.map((p) => (
                 <li key={p.id || p._id} className="py-3 flex items-center justify-between">
                   <span className="font-medium">{p.name}</span>
                   <button
                     type="button"
                     onClick={() => handleDeleteProject(p.id || p._id)}
-                    className="p-2 text-[var(--color-error)] hover:bg-[var(--color-surface-secondary)] rounded"
+                    className="p-2 text-[#FCA5A5] hover:bg-[#1C1A17] rounded-lg"
                     aria-label={`Delete ${p.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -179,15 +182,15 @@ export default function CustomerDashboard() {
       )}
 
       {tab === 'invoices' && (
-        <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-4">
-          <h2 className="text-2xl font-editorial">Billing &amp; Invoices</h2>
+        <div className="p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-4">
+          <h2 className="text-xl font-semibold">Billing &amp; Invoices</h2>
           {invoices.length === 0 ? (
-            <p className="text-sm text-[var(--color-text-secondary)]">No invoices generated yet.</p>
+            <p className="text-sm text-[#9C9488]">No invoices generated yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
+                  <tr className="border-b border-[#24211E] text-[#9C9488]">
                     <th className="py-3 font-medium">Invoice #</th>
                     <th className="py-3 font-medium">Amount</th>
                     <th className="py-3 font-medium">Action</th>
@@ -195,14 +198,14 @@ export default function CustomerDashboard() {
                 </thead>
                 <tbody>
                   {invoices.map((inv) => (
-                    <tr key={inv.id || inv._id} className="border-b border-[var(--color-border)] last:border-0">
+                    <tr key={inv.id || inv._id} className="border-b border-[#24211E] last:border-0">
                       <td className="py-3.5 font-medium">{inv.invoiceNumber}</td>
                       <td className="py-3.5 tabular-nums">₹{(inv.amountPaise / 100).toLocaleString('en-IN')}</td>
                       <td className="py-3.5">
                         <button
                           type="button"
                           onClick={() => handleDownloadPdf(inv)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-brand)] hover:underline"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C7B28B] hover:underline"
                         >
                           <Download className="w-3.5 h-3.5" /> PDF
                         </button>
@@ -217,39 +220,54 @@ export default function CustomerDashboard() {
       )}
 
       {tab === 'ai' && (
-        <div className="p-6 lg:p-8 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-4">
-          <h2 className="text-2xl font-editorial">AI Support Assistant (RAG)</h2>
-          <div className="space-y-3 max-h-80 overflow-y-auto p-4 rounded bg-[var(--color-canvas)] border border-[var(--color-border)]">
-            {chatMessages.length === 0 && (
-              <p className="text-sm text-[var(--color-text-secondary)]">Ask a question about plans, billing, or cancellations.</p>
-            )}
-            {chatMessages.map((m, i) => (
-              <div key={i} className={`p-3 rounded text-sm ${m.role === 'user' ? 'bg-[var(--color-brand)] text-[#F5F3EA] ml-8' : 'bg-[var(--color-surface)] border border-[var(--color-border)] mr-8'}`}>
-                <p>{m.text}</p>
-                {m.citations?.length > 0 && (
-                  <p className="text-xs text-[var(--color-text-secondary)] mt-1">
-                    Sources: {m.citations.map((c) => c.title).join(', ')}
-                  </p>
-                )}
-              </div>
-            ))}
+        <div className="grid lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-8 p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-4">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#C7B28B]">
+              <Sparkles className="w-4 h-4" /> Subscription Intelligence
+            </div>
+            <div className="space-y-3 max-h-80 overflow-y-auto p-4 rounded-xl bg-[#0B0A09] border border-[#24211E]">
+              {chatMessages.length === 0 && (
+                <p className="text-sm text-[#9C9488]">Ask about your subscription, usage, billing, or plan options...</p>
+              )}
+              {chatMessages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`p-3.5 rounded-xl text-sm ${
+                    m.role === 'user'
+                      ? 'bg-[#24211E] text-[#F5F3EA] ml-8'
+                      : 'bg-[#141312] border border-[#2A2622] text-[#E5DFD3] mr-8'
+                  }`}
+                >
+                  <p>{m.text}</p>
+                </div>
+              ))}
+            </div>
+            <form onSubmit={handleSendChat} className="flex gap-3">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Ask about your subscription, usage, billing, or plan options..."
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#2A2622] bg-[#0B0A09] text-sm text-[#F5F3EA] min-h-[44px]"
+              />
+              <button
+                type="submit"
+                disabled={chatLoading}
+                className="px-4 py-2.5 rounded-xl bg-[#C7B28B] text-[#0B0A09] text-sm font-semibold flex items-center gap-1.5 min-h-[44px]"
+              >
+                <Send className="w-4 h-4" /> {chatLoading ? '...' : 'Ask'}
+              </button>
+            </form>
           </div>
-          <form onSubmit={handleSendChat} className="flex gap-3">
-            <input
-              type="text"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask support..."
-              className="flex-1 px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm min-h-[44px]"
-            />
-            <button
-              type="submit"
-              disabled={chatLoading}
-              className="px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-brand)] text-[#F5F3EA] text-sm font-medium flex items-center gap-1.5 min-h-[44px]"
-            >
-              <Send className="w-4 h-4" /> {chatLoading ? '...' : 'Ask'}
-            </button>
-          </form>
+
+          <div className="lg:col-span-4 p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-3">
+            <p className="text-xs uppercase tracking-wider text-[#9C9488] flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-[#C7B28B]" /> Evidence Inspector
+            </p>
+            <p className="text-xs text-[#9C9488]">
+              Citations from published documentation appear here when the AI answers a question.
+            </p>
+          </div>
         </div>
       )}
     </div>
