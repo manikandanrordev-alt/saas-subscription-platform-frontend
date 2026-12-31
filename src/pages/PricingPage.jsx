@@ -13,7 +13,10 @@ export default function PricingPage() {
     <div className="min-h-screen bg-[#0B0A09] text-[#F5F3EA] py-16 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-14">
-          <Link to={backTo} className="text-sm text-[#9C9488] hover:text-[#F5F3EA]">
+          <Link
+            to={backTo}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141312] border border-[#24211E] text-sm font-medium text-[#C7B28B] hover:border-[#C7B28B] transition"
+          >
             &larr; {backLabel}
           </Link>
           <h1 className="text-4xl lg:text-5xl font-semibold tracking-tight mt-4 mb-3">Transparent Monthly Plans</h1>

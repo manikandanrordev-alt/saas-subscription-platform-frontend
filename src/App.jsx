@@ -11,7 +11,7 @@ import ConceptA from './prototypes/ConceptA';
 import ConceptB from './prototypes/ConceptB';
 import ConceptC from './prototypes/ConceptC';
 import { useAuthStore } from './stores/authStore';
-import brandLogo from './assets/logos/brand-logo.png.png';
+import brandLogo from './assets/logos/ai-logo.png.png';
 
 function ProtectedRoute({ children, allowedRole }) {
   const user = useAuthStore((s) => s.user);

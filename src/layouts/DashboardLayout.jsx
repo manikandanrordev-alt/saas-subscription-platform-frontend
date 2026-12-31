@@ -15,7 +15,7 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
-import brandLogo from '../assets/logos/brand-logo.png.png';
+import brandLogo from '../assets/logos/ai-logo.png.png';
 
 export default function DashboardLayout() {
   const { user, logout } = useAuthStore();

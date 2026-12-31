@@ -4,7 +4,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tool
 import { Plus, Trash2, Download, Send, Sparkles, FileText } from 'lucide-react';
 import apiClient from '../api/client';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
-import aiLogo from '../assets/logos/ai-logo.png.png';
+import aiLogo from '../assets/logos/brand-logo.png.png';
 
 export default function CustomerDashboard() {
   const [searchParams] = useSearchParams();

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, ShieldCheck, Layers, Sparkles, CheckCircle2, Lock } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
-import brandLogo from '../assets/logos/brand-logo.png.png';
+import brandLogo from '../assets/logos/ai-logo.png.png';
 
 export default function LandingPage() {
   const user = useAuthStore((s) => s.user);
