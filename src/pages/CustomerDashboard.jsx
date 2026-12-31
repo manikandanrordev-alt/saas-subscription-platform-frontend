@@ -1,7 +1,10 @@
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { MOCK_CUSTOMER_SUMMARY } from '../mocks/fixtures';
 
 export default function CustomerDashboard() {
+  const [searchParams] = useSearchParams();
+  const tab = searchParams.get('tab') || 'overview';
   const { subscription, usage, invoices } = MOCK_CUSTOMER_SUMMARY;
 
   const quotas = [
@@ -14,10 +17,28 @@ export default function CustomerDashboard() {
     <div className="space-y-8">
       <div className="border-b border-[var(--color-border)] pb-6">
         <span className="text-xs uppercase tracking-widest text-[var(--color-accent)] font-semibold">
-          Workspace Overview
+          {tab === 'overview' ? 'Workspace Overview' : `Workspace · ${tab}`}
         </span>
         <h1 className="text-4xl font-editorial mt-1">Customer Dashboard</h1>
       </div>
+
+      {tab === 'projects' && (
+        <div className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
+          <h2 className="text-2xl font-editorial mb-2">Active Projects</h2>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            {usage.projects.used} of {usage.projects.limit} active projects used on your {subscription.planName} plan.
+          </p>
+        </div>
+      )}
+
+      {tab === 'ai' && (
+        <div className="p-6 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]">
+          <h2 className="text-2xl font-editorial mb-2">AI Support Assistant (RAG)</h2>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            {usage.aiAnswers.used} of {usage.aiAnswers.limit} monthly AI answers used.
+          </p>
+        </div>
+      )}
 
       <div className="grid sm:grid-cols-3 gap-5">
         <motion.div

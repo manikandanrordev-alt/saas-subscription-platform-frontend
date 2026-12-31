@@ -6,7 +6,21 @@ import apiClient from '../api/client';
 export const useAuthStore = create((set, get) => ({
   user: null,
   accessToken: null,
+  isInitializing: true,
   isMockMode: import.meta.env.VITE_MOCK_MODE === 'true',
+
+  restoreSession: async () => {
+    if (get().isMockMode) {
+      set({ isInitializing: false });
+      return;
+    }
+    try {
+      const { data } = await apiClient.post('/auth/refresh');
+      set({ user: data.data.user, accessToken: data.data.accessToken, isInitializing: false });
+    } catch {
+      set({ user: null, accessToken: null, isInitializing: false });
+    }
+  },
 
   loginMock: (role = 'customer') => {
     const user = MOCK_USERS[role] || MOCK_USERS.customer;
