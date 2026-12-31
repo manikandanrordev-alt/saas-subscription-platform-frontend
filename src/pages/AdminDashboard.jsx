@@ -14,12 +14,19 @@ import {
 import { motion } from 'motion/react';
 import { Users, CreditCard, TrendingUp, Activity, Search, Plus } from 'lucide-react';
 import apiClient from '../api/client';
-import { MOCK_ADMIN_METRICS } from '../mocks/fixtures';
+
+const INITIAL_METRICS = {
+  totalCustomers: 0,
+  activePayingCount: 0,
+  mrrPaise: 0,
+  churnRatePercent: null,
+  revenueTrend: [],
+};
 
 export default function AdminDashboard() {
   const [searchParams] = useSearchParams();
   const tab = searchParams.get('tab') || 'overview';
-  const [metrics, setMetrics] = useState(MOCK_ADMIN_METRICS);
+  const [metrics, setMetrics] = useState(INITIAL_METRICS);
   const [customers, setCustomers] = useState([]);
   const [plans, setPlans] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
