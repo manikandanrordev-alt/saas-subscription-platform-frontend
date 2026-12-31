@@ -25,7 +25,7 @@ export default function LoginPage() {
       onSubmit={handleSubmit}
       error={error}
       registerHref="/register"
-      forgotPasswordHref="/login"
+      forgotPasswordHref="/forgot-password"
       helpHref="/pricing"
     />
   );

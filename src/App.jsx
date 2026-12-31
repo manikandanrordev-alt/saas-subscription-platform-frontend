@@ -4,6 +4,8 @@ import LandingPage from './pages/LandingPage';
 import PricingPage from './pages/PricingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import CustomerDashboard from './pages/CustomerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import DashboardLayout from './layouts/DashboardLayout';
@@ -11,7 +13,7 @@ import ConceptA from './prototypes/ConceptA';
 import ConceptB from './prototypes/ConceptB';
 import ConceptC from './prototypes/ConceptC';
 import { useAuthStore } from './stores/authStore';
-import brandLogo from './assets/logos/ai-logo.png.png';
+import brandLogo from './assets/logos/brand-logo.png.png';
 
 function ProtectedRoute({ children, allowedRole }) {
   const user = useAuthStore((s) => s.user);
@@ -44,6 +46,8 @@ export default function App() {
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/prototype-a" element={<ConceptA />} />
         <Route path="/prototype-b" element={<ConceptB />} />
         <Route path="/prototype-c" element={<ConceptC />} />
