@@ -50,7 +50,7 @@ export default function DashboardLayout() {
       <aside
         className={`w-full ${
           collapsed ? 'md:w-20' : 'md:w-60'
-        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[#24211E] bg-[#11100F] p-4 flex flex-col justify-between transition-all duration-200`}
+        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[#24211E] bg-[#11100F] bg-[radial-gradient(ellipse_at_bottom_left,rgba(199,178,139,0.14),transparent_55%)] p-4 flex flex-col justify-between transition-all duration-200`}
       >
         <div>
           <div className="flex items-center justify-between mb-6 px-1">

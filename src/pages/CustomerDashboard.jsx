@@ -220,14 +220,42 @@ export default function CustomerDashboard() {
       )}
 
       {tab === 'ai' && (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-4">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#C7B28B]">
-              <Sparkles className="w-4 h-4" /> Subscription Intelligence
+        <div className="grid lg:grid-cols-12 gap-4 min-h-[620px]">
+          <div className="lg:col-span-3 p-4 rounded-2xl bg-[#141312] border border-[#24211E] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#9C9488]">Conversations</span>
+                <button
+                  type="button"
+                  onClick={() => setChatMessages([])}
+                  className="text-[11px] px-2 py-1 rounded bg-[#1C1A17] text-[#C7B28B] border border-[#2A2622]"
+                >
+                  New chat
+                </button>
+              </div>
+              <div className="space-y-1.5 text-xs">
+                <div className="p-2.5 rounded-xl bg-[#24211E] text-[#F5F3EA] font-medium">
+                  Current session
+                </div>
+              </div>
             </div>
-            <div className="space-y-3 max-h-80 overflow-y-auto p-4 rounded-xl bg-[#0B0A09] border border-[#24211E]">
+            <p className="text-[11px] text-[#9C9488] pt-4 border-t border-[#24211E]">
+              Grounded RAG · {subscription.planName}
+            </p>
+          </div>
+
+          <div className="lg:col-span-6 p-5 rounded-2xl bg-[#141312] border border-[#24211E] flex flex-col justify-between">
+            <div className="text-center pb-4 border-b border-[#24211E]">
+              <span className="text-xs uppercase tracking-widest text-[#C7B28B] flex items-center justify-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" /> Subscription intelligence
+              </span>
+            </div>
+
+            <div className="flex-1 space-y-3 max-h-96 overflow-y-auto py-4">
               {chatMessages.length === 0 && (
-                <p className="text-sm text-[#9C9488]">Ask about your subscription, usage, billing, or plan options...</p>
+                <p className="text-sm text-[#9C9488] text-center py-12">
+                  Ask about your subscription, usage, billing, or plan options...
+                </p>
               )}
               {chatMessages.map((m, i) => (
                 <div
@@ -235,38 +263,67 @@ export default function CustomerDashboard() {
                   className={`p-3.5 rounded-xl text-sm ${
                     m.role === 'user'
                       ? 'bg-[#24211E] text-[#F5F3EA] ml-8'
-                      : 'bg-[#141312] border border-[#2A2622] text-[#E5DFD3] mr-8'
+                      : 'bg-[#1C1A17] border border-[#2A2622] text-[#E5DFD3] mr-4'
                   }`}
                 >
                   <p>{m.text}</p>
                 </div>
               ))}
             </div>
-            <form onSubmit={handleSendChat} className="flex gap-3">
-              <input
-                type="text"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Ask about your subscription, usage, billing, or plan options..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#2A2622] bg-[#0B0A09] text-sm text-[#F5F3EA] min-h-[44px]"
-              />
-              <button
-                type="submit"
-                disabled={chatLoading}
-                className="px-4 py-2.5 rounded-xl bg-[#C7B28B] text-[#0B0A09] text-sm font-semibold flex items-center gap-1.5 min-h-[44px]"
-              >
-                <Send className="w-4 h-4" /> {chatLoading ? '...' : 'Ask'}
-              </button>
-            </form>
+
+            <div className="space-y-3 pt-3 border-t border-[#24211E]">
+              <div className="flex flex-wrap gap-2">
+                {['Compare plans', 'Cancellation policy', 'View usage limits'].map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => setChatInput(prompt)}
+                    className="text-xs px-3 py-1.5 rounded-full bg-[#1C1A17] border border-[#2A2622] text-[#E5DFD3] hover:border-[#C7B28B]"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handleSendChat} className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Ask about your subscription, usage, billing, or plan options..."
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#2A2622] bg-[#0B0A09] text-sm text-[#F5F3EA] min-h-[44px]"
+                />
+                <button
+                  type="submit"
+                  disabled={chatLoading}
+                  className="px-4 py-2.5 rounded-xl bg-[#C7B28B] text-[#0B0A09] text-sm font-semibold flex items-center gap-1.5 min-h-[44px]"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
           </div>
 
-          <div className="lg:col-span-4 p-6 rounded-2xl bg-[#141312] border border-[#24211E] space-y-3">
+          <div className="lg:col-span-3 p-5 rounded-2xl bg-[#141312] border border-[#24211E] space-y-3">
             <p className="text-xs uppercase tracking-wider text-[#9C9488] flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-[#C7B28B]" /> Evidence Inspector
             </p>
-            <p className="text-xs text-[#9C9488]">
-              Citations from published documentation appear here when the AI answers a question.
-            </p>
+            {(() => {
+              const lastAssistant = [...chatMessages].reverse().find((m) => m.role === 'assistant');
+              const cites = lastAssistant?.citations || [];
+              if (cites.length === 0) {
+                return (
+                  <p className="text-xs text-[#9C9488]">
+                    Sources used to answer your question appear here.
+                  </p>
+                );
+              }
+              return cites.map((c, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-[#1C1A17] border border-[#38332E] text-xs space-y-1">
+                  <p className="font-medium text-[#F5F3EA]">[{idx + 1}] {c.title}</p>
+                  <p className="text-[#9C9488]">{c.section} · v{c.version}</p>
+                </div>
+              ));
+            })()}
           </div>
         </div>
       )}
