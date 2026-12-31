@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -11,6 +12,8 @@ import {
   FolderKanban,
   Receipt,
   Activity,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 
@@ -18,6 +21,7 @@ export default function DashboardLayout() {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -36,7 +40,7 @@ export default function DashboardLayout() {
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { to: '/dashboard?tab=projects', label: 'Projects', icon: FolderKanban },
     { to: '/dashboard?tab=invoices', label: 'Billing & Invoices', icon: Receipt },
-    { to: '/dashboard?tab=ai', label: 'AI Assistant', icon: Sparkles },
+    { to: '/dashboard?tab=ai', label: 'AI Intelligence', icon: Sparkles },
     { to: '/pricing', label: 'Plans & Pricing', icon: CreditCard },
   ];
 
@@ -44,18 +48,29 @@ export default function DashboardLayout() {
 
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
-      <aside className="w-full md:w-72 md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[var(--color-border)] bg-[var(--color-surface)] p-6 flex flex-col justify-between">
+      <aside
+        className={`w-full ${
+          collapsed ? 'md:w-20' : 'md:w-60'
+        } md:h-screen md:shrink-0 border-b md:border-b-0 md:border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex flex-col justify-between transition-all duration-200`}
+      >
         <div>
-          <div className="flex items-center justify-between mb-8">
-            <Link to="/" className="font-editorial text-2xl text-[var(--color-brand)] tracking-tight">
-              SaaS Platform
-            </Link>
-            <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-brand)] font-semibold">
-              {user?.role}
-            </span>
+          <div className="flex items-center justify-between mb-6 px-1">
+            {!collapsed && (
+              <Link to="/" className="font-editorial text-xl text-[var(--color-brand)] tracking-tight">
+                SaaS Platform
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setCollapsed((v) => !v)}
+              aria-label="Toggle sidebar"
+              className="p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)]"
+            >
+              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
           </div>
 
-          <nav className="space-y-1.5" aria-label="Workspace navigation">
+          <nav className="space-y-1" aria-label="Workspace navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname + location.search === item.to;
@@ -63,7 +78,8 @@ export default function DashboardLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`relative flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors min-h-[44px] ${
+                  title={collapsed ? item.label : undefined}
+                  className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[42px] ${
                     isActive ? 'text-[#F5F3EA]' : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
                   }`}
                 >
@@ -75,45 +91,38 @@ export default function DashboardLayout() {
                     />
                   )}
                   <Icon className="w-4 h-4 shrink-0 relative z-10" />
-                  <span className="relative z-10">{item.label}</span>
+                  {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="pt-6 border-t border-[var(--color-border)] mt-6">
-          <div className="flex items-center gap-3 mb-4 px-2">
-            <div className="w-9 h-9 rounded-full bg-[var(--color-brand)] text-[#F5F3EA] flex items-center justify-center text-sm font-semibold">
-              {(user?.name || 'U')[0].toUpperCase()}
+        <div className="pt-4 border-t border-[var(--color-border)] mt-4">
+          {!collapsed && (
+            <div className="flex items-center gap-2.5 mb-3 px-2">
+              <div className="w-8 h-8 rounded-full bg-[var(--color-brand)] text-[#F5F3EA] flex items-center justify-center text-xs font-semibold shrink-0">
+                {(user?.name || 'U')[0].toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-medium truncate">{user?.name || 'User'}</p>
+                <p className="text-[11px] text-[var(--color-text-secondary)] truncate">{user?.email}</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{user?.name || 'User'}</p>
-              <p className="text-xs text-[var(--color-text-secondary)] truncate">{user?.email}</p>
-            </div>
-          </div>
+          )}
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)] min-h-[44px]"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)] min-h-[40px]"
           >
-            <LogOut className="w-4 h-4" />
-            Sign out
+            <LogOut className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Sign out</span>}
           </button>
         </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-[var(--color-border)] bg-[var(--color-surface)]/80 backdrop-blur-sm px-6 lg:px-10 flex items-center justify-between">
-          <span className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium">
-            {user?.role === 'admin' ? 'Administrator Console' : 'Customer Workspace'}
-          </span>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-brand)] font-medium">
-            Live · INR
-          </span>
-        </header>
-
-        <main className="flex-1 overflow-y-auto p-6 lg:p-10 max-w-7xl w-full mx-auto">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
