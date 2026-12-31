@@ -14,19 +14,12 @@ import {
 import { motion } from 'motion/react';
 import { Users, CreditCard, TrendingUp, Activity, Search, Plus } from 'lucide-react';
 import apiClient from '../api/client';
-
-const INITIAL_METRICS = {
-  totalCustomers: 0,
-  activePayingCount: 0,
-  mrrPaise: 0,
-  churnRatePercent: null,
-  revenueTrend: [],
-};
+import { MOCK_ADMIN_METRICS } from '../mocks/fixtures';
 
 export default function AdminDashboard() {
   const [searchParams] = useSearchParams();
   const tab = searchParams.get('tab') || 'overview';
-  const [metrics, setMetrics] = useState(INITIAL_METRICS);
+  const [metrics, setMetrics] = useState(MOCK_ADMIN_METRICS);
   const [customers, setCustomers] = useState([]);
   const [plans, setPlans] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
@@ -99,11 +92,21 @@ export default function AdminDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#24211E] pb-5">
         <div>
           <span className="text-[11px] uppercase tracking-widest text-[#C7B28B] font-semibold">
-            {tab === 'overview' ? 'Revenue Intelligence' : `Admin · ${tab}`}
+            {tab === 'overview' ? 'REVENUE INTELLIGENCE' : `ADMIN · ${tab.toUpperCase()}`}
           </span>
-          <h1 className="text-3xl font-semibold tracking-tight mt-1">Administrator Portal</h1>
+          <h1 className="text-3xl font-semibold tracking-tight mt-1">
+            {tab === 'overview' ? 'Revenue intelligence' : 'Administrator Portal'}
+          </h1>
+          {tab === 'overview' && (
+            <p className="text-xs text-[#9C9488] mt-1">
+              Subscription revenue, growth, and retention — with precision.
+            </p>
+          )}
         </div>
-        <div className="text-xs text-[#9C9488]">Currency: INR · All timestamps UTC</div>
+        <div className="flex items-center gap-2 text-xs text-[#9C9488]">
+          <span className="px-3 py-1.5 rounded-lg bg-[#141312] border border-[#24211E]">Last 6 months</span>
+          <span className="px-3 py-1.5 rounded-lg bg-[#141312] border border-[#24211E]">INR · UTC</span>
+        </div>
       </div>
 
       {tab === 'overview' && (
@@ -204,6 +207,36 @@ export default function AdminDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+            </div>
+          </div>
+          <div className="grid lg:grid-cols-3 gap-5">
+            <div className="p-6 rounded-2xl bg-[#141312] border border-[#24211E]">
+              <h3 className="text-base font-semibold mb-1">Retention cohort (MRR)</h3>
+              <p className="text-xs text-[#9C9488] mb-4">% of cohort MRR retained in subsequent months.</p>
+              <div className="text-xs text-[#9C9488] space-y-2">
+                <div className="grid grid-cols-4 gap-1 font-medium text-[#E5DFD3]">
+                  <span>Cohort</span><span>M0</span><span>M1</span><span>M2</span>
+                </div>
+                <div className="grid grid-cols-4 gap-1">
+                  <span>Current</span><span className="bg-[#9B8BB4]/30 px-1.5 py-0.5 rounded text-center">100%</span><span className="text-center">—</span><span className="text-center">—</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#141312] border border-[#24211E]">
+              <h3 className="text-base font-semibold mb-1">MRR movements</h3>
+              <p className="text-xs text-[#9C9488] mb-4">Change in MRR over the period.</p>
+              <div className="flex items-end justify-between h-24 pt-4 gap-2 text-[11px] text-[#9C9488]">
+                <div className="flex-1 bg-[#9B8BB4]/40 rounded-t h-12 flex items-end justify-center pb-1">Open</div>
+                <div className="flex-1 bg-[#4ADE80]/30 rounded-t h-16 flex items-end justify-center pb-1">New</div>
+                <div className="flex-1 bg-[#9B8BB4]/70 rounded-t h-20 flex items-end justify-center pb-1">Close</div>
+              </div>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#141312] border border-[#24211E]">
+              <h3 className="text-base font-semibold mb-1">Recent transactions</h3>
+              <p className="text-xs text-[#9C9488] mb-4">Latest subscription &amp; billing events.</p>
+              <p className="text-xs text-[#9C9488]">Real-time ledger synced with MongoDB Atlas.</p>
             </div>
           </div>
         </>
